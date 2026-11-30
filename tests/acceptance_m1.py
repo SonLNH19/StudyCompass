@@ -11,12 +11,15 @@ import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = "studycompass-test"
 PORT = "8099"
 BASE = f"http://127.0.0.1:{PORT}"
-ENV = {**os.environ, "API_PORT": PORT, "POSTGRES_PASSWORD": "test-admin", "APP_DB_PASSWORD": "test-app'\""}
+# Không có khóa mô hình nào: mốc 1 phải chạy được hoàn toàn bằng đọc file.
+ENV = {k: v for k, v in os.environ.items() if not k.startswith("OPENAI_")}
+ENV |= {"API_PORT": PORT, "POSTGRES_PASSWORD": "test-admin", "APP_DB_PASSWORD": "test-app'\""}
 SAMPLE = (ROOT / "samples" / "hai-muc.md").read_bytes()
 
 
@@ -32,7 +35,7 @@ def app_sql(query):
     return compose("exec", "-T", "db", "psql", "-U", "studycompass_app", "-d", "studycompass", "-qAtc", query).strip()
 
 
-def call(method, path, token=None, body=None, headers=None):
+def call(method, path, token=None, body=None, headers=None, with_headers=False):
     headers = dict(headers or {})
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -41,10 +44,11 @@ def call(method, path, token=None, body=None, headers=None):
     request = urllib.request.Request(BASE + path, data=body, headers=headers, method=method)
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
-            status, raw, kind = response.status, response.read(), response.headers.get_content_type()
+            status, raw, received = response.status, response.read(), response.headers
     except urllib.error.HTTPError as e:
-        status, raw, kind = e.code, e.read(), e.headers.get_content_type()
-    return status, json.loads(raw) if raw and kind == "application/json" else raw
+        status, raw, received = e.code, e.read(), e.headers
+    body = json.loads(raw) if raw and received.get_content_type() == "application/json" else raw
+    return (status, body, str(received)) if with_headers else (status, body)
 
 
 def upload(token, content, name="bai.md"):
@@ -68,8 +72,8 @@ def wait_done(token, source_id):
     raise AssertionError("xử lý quá 60 giây")
 
 
-def read(token, content):
-    status, source = upload(token, content)
+def read(token, content, name="bai.md"):
+    status, source = upload(token, content, name)
     assert status == 202 and source["status"] == "processing", (status, source)
     wait_done(token, source["id"])
     return call("GET", f"/sources/{source['id']}/chunks", token)[1]
@@ -99,6 +103,9 @@ def main():
     up = ("up", "-d", "--build", "--wait")
     compose("down", "-v")
     compose(*up)
+    for service in ("api", "worker"):
+        assert "OPENAI" not in compose("exec", "-T", service, "printenv").upper(), service
+    ok("API và worker chạy khi không có OpenAI API key")
     an, binh = account("an@example.com"), account("binh@example.com")
 
     # Tải file hai mục, trạng thái đang xử lý bền qua khởi động lại.
@@ -124,17 +131,23 @@ def main():
     before = call("GET", f"/sources/{sid}/chunks", an)[1]
     assert [tuple(c["location"][k] for k in ("heading_path", "paragraph", "line_start", "line_end"))
             for c in before["chunks"]] == expected, before
+    for c in before["chunks"]:
+        assert (c["source_id"], c["filename"]) == (sid, "Lũy thừa.md"), c
     check_positions(before, SAMPLE)
     ok("bốn đoạn của hai mục đúng nội dung và vị trí")
 
     compose("down")
     compose(*up)
-    assert call("GET", f"/sources/{sid}/chunks", an)[1] == before
-    for c in before["chunks"]:
-        one = call("GET", f"/chunks/{c['id']}", an)
-        assert one == (200, {**c, "source_id": sid}), one
     assert call("GET", f"/sources/{sid}/file", an) == (200, SAMPLE)
-    ok("sau khởi động lại: đoạn, định danh, phiên và file gốc giữ nguyên")
+    after = call("GET", f"/sources/{sid}/chunks", an)[1]
+    assert after == before
+    singles = []
+    for c in after["chunks"]:
+        status, one = call("GET", f"/chunks/{c['id']}", an)
+        assert (status, one) == (200, c), one
+        singles.append(one)
+    check_positions({"chunks": singles}, SAMPLE)
+    ok("sau khởi động lại: file gốc, phiên, định danh giữ nguyên; từng đoạn đọc riêng khớp bản gốc")
 
     # Worker bị giết khi đang giữ tác vụ. Khối này mất vài giây để đọc nên lần giết rơi vào giữa chừng.
     status, slow = upload(an, b"[" * 500_000)
@@ -153,10 +166,18 @@ def main():
     # Quyền truy cập.
     cid = before["chunks"][0]["id"]
     private = [f"/sources/{sid}", f"/sources/{sid}/chunks", f"/sources/{sid}/file", f"/chunks/{cid}"]
+    secrets = ["Lũy thừa", "thừa số", "Logarit", "hai-muc", quote("Lũy thừa.md")]
     for path in private:
-        assert call("GET", path, binh)[0] == 404, path
+        assert call("GET", path, an)[0] == 200, path
+        status, body, headers = call("GET", path, binh, with_headers=True)
+        seen = json.dumps(body, ensure_ascii=False) + headers
+        assert status == 404 and list(body) == ["detail"], (path, status, body)
+        assert not any(s in seen for s in secrets), (path, seen)
+        # Trả lời giống hệt ID không tồn tại, nên không lộ cả việc tài liệu có tồn tại.
+        missing = call("GET", path.replace(sid, str(uuid.uuid4())).replace(cid, str(uuid.uuid4())), binh)
+        assert missing == (status, body), (path, missing)
     assert call("GET", "/sources", binh) == (200, [])
-    ok("người dùng thứ hai biết ID vẫn nhận 404 ở mọi đường đọc")
+    ok("tài khoản B biết ID của A: 404 ở file, đoạn và nguồn, không lộ nội dung trong thân và header")
     for path in [*private, "/sources"]:
         assert call("GET", path)[0] == 401, path
         assert call("GET", path, "token-bia")[0] == 401, path
@@ -201,17 +222,18 @@ def main():
         (b"", "không có đoạn"),
         (b"# chi co tieu de\n", "không có đoạn"),
         (b"a\n\n" * 10_001, "10000 đoạn"),
+        (b"# " + b"a" * 20_000 + b"\n\n" + b"a\n\n" * 9_999, "quá dài"),
     ]:
         source = read(an, content)
         assert source["status"] == "error" and reason in source["error"] and source["chunks"] == [], source
     ok("file lỗi có trạng thái lỗi kèm lý do và cách xử lý")
 
     assert upload(an, b"x", "a.exe")[0] == 415
-    assert upload(an, b"x" * (5 * 1024 * 1024 + 1))[0] == 413
-    assert upload(an, b"x" * (6 * 1024 * 1024))[0] == 413
+    assert upload(an, b"x" * (20 * 1024 * 1024 + 1))[0] == 413
+    assert upload(an, b"x" * (21 * 1024 * 1024))[0] == 413
     chunked = call("POST", "/sources", an, iter([b"x"]), {"Content-Type": "multipart/form-data; boundary=x"})
     assert chunked[0] == 411, chunked
-    ok("sai kiểu, quá 5 MB và thân không khai báo độ dài bị từ chối")
+    ok("sai kiểu, quá 20 MB và thân không khai báo độ dài bị từ chối")
 
     wrong = {"email": "an@example.com", "password": "sai-mat-khau"}
     assert call("POST", "/auth/login", body=wrong)[0] == 401
@@ -226,13 +248,17 @@ def main():
     ok("sai mật khẩu, trùng email và phiên đã đăng xuất bị từ chối")
 
 
-if __name__ == "__main__":
+def run(main, milestone):
     sys.stdout.reconfigure(encoding="utf-8")
     try:
         main()
     except BaseException:
-        print(compose("logs", "--tail", "40", "api", "worker", "migrate"))
+        print(compose("logs", "--tail", "40", "api", "worker", "reader", "migrate"))
         raise
     finally:
         compose("down", "-v")
-    print("Tất cả tiêu chí mốc 1 đều đạt.")
+    print(f"Tất cả tiêu chí mốc {milestone} đều đạt.")
+
+
+if __name__ == "__main__":
+    run(main, 1)

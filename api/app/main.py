@@ -26,7 +26,7 @@ async def limit_body(request: Request, call_next):
     if "transfer-encoding" in request.headers:
         return JSONResponse({"detail": "Cần Content-Length"}, 411)
     if int(request.headers.get("content-length", 0)) > sources.MAX_FILE_BYTES + 64 * 1024:
-        return JSONResponse({"detail": "File vượt quá 5 MB"}, 413)
+        return JSONResponse({"detail": "File vượt quá 20 MB"}, 413)
     return await call_next(request)
 
 
