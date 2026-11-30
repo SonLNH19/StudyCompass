@@ -1,0 +1,63 @@
+name: studycompass
+
+x-app-db: &app-db
+  PGHOST: db
+  PGDATABASE: studycompass
+  PGUSER: studycompass_app
+  PGPASSWORD: ${APP_DB_PASSWORD:?Chép .env.example thành .env}
+
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: studycompass
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Chép .env.example thành .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Qua TCP: server tạm lúc khởi tạo chỉ nghe Unix socket, chưa được coi là sẵn sàng.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "studycompass"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    build: api
+    command: python -m app.migrate
+    environment:
+      PGHOST: db
+      PGDATABASE: studycompass
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Chép .env.example thành .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Chép .env.example thành .env}
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    build: api
+    environment: *app-db
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  worker:
+    build: api
+    command: python -m app.worker
+    environment: *app-db
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    init: true
+    restart: unless-stopped
+
+volumes:
+  db-data:

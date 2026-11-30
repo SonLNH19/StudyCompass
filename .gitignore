@@ -1,0 +1,7 @@
+.env
+__pycache__/
+
+## markdown files
+StudyCompass.md
+IMPLEMENTATION.md
+AGENTS.md
