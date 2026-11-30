@@ -1,0 +1,16 @@
+# Thêm vào compose.yaml gốc khi chạy nghiệm thu mốc 3 và 4: analyzer gọi máy chủ giả thay vì OpenAI.
+services:
+  fake-openai:
+    image: python:3.13-slim
+    command: python /srv/server.py
+    volumes:
+      - ./tests/fake_openai:/srv:ro
+    ports:
+      - "127.0.0.1:8098:8080"
+    init: true
+
+  analyzer:
+    environment:
+      OPENAI_BASE_URL: http://fake-openai:8080/v1
+    depends_on:
+      fake-openai: { condition: service_started }

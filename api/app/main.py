@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from . import auth, sources
+from . import analysis_api, auth, goals, sources
 from .db import pool
 
 
@@ -18,6 +18,8 @@ async def lifespan(_):
 app = FastAPI(title="StudyCompass", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(sources.router)
+app.include_router(analysis_api.router)
+app.include_router(goals.router)
 
 
 @app.middleware("http")

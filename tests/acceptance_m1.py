@@ -17,9 +17,11 @@ ROOT = Path(__file__).resolve().parent.parent
 PROJECT = "studycompass-test"
 PORT = "8099"
 BASE = f"http://127.0.0.1:{PORT}"
-# Không có khóa mô hình nào: mốc 1 phải chạy được hoàn toàn bằng đọc file.
+# Không có khóa mô hình nào: mốc 1 phải chạy được hoàn toàn bằng đọc file. Đặt khóa rỗng ở đây để
+# khóa thật trong .env (nếu có) không bao giờ lọt vào project thử.
 ENV = {k: v for k, v in os.environ.items() if not k.startswith("OPENAI_")}
-ENV |= {"API_PORT": PORT, "POSTGRES_PASSWORD": "test-admin", "APP_DB_PASSWORD": "test-app'\""}
+ENV |= {"API_PORT": PORT, "POSTGRES_PASSWORD": "test-admin", "APP_DB_PASSWORD": "test-app'\"",
+        "OPENAI_API_KEY": "", "OPENAI_BASE_URL": "http://127.0.0.1:9/khong-dung"}
 SAMPLE = (ROOT / "samples" / "hai-muc.md").read_bytes()
 
 
@@ -104,7 +106,8 @@ def main():
     compose("down", "-v")
     compose(*up)
     for service in ("api", "worker"):
-        assert "OPENAI" not in compose("exec", "-T", service, "printenv").upper(), service
+        assert "OPENAI_API_KEY" not in compose("exec", "-T", service, "printenv"), service
+    assert "OPENAI_API_KEY=\n" in compose("exec", "-T", "analyzer", "printenv")
     ok("API và worker chạy khi không có OpenAI API key")
     an, binh = account("an@example.com"), account("binh@example.com")
 

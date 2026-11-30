@@ -247,7 +247,7 @@ def main():
     compose("down", "-v")
     compose("up", "-d", "--build", "--wait")
     for service in ("api", "worker", "reader"):
-        assert "OPENAI" not in compose("exec", "-T", service, "printenv").upper(), service
+        assert "OPENAI_API_KEY" not in compose("exec", "-T", service, "printenv"), service
     an, binh = account("an2@example.com"), account("binh2@example.com")
     files = check_formats(an)
     check_hard_structures(an)

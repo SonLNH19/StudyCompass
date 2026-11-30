@@ -6,6 +6,12 @@ x-app-db: &app-db
   PGUSER: studycompass_app
   PGPASSWORD: ${APP_DB_PASSWORD:?Chép .env.example thành .env}
 
+# Cấu hình model không bí mật, dùng chung cho API (khóa cache) và analyzer (gọi model).
+x-model: &model
+  OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
+  OPENAI_REASONING_EFFORT: ${OPENAI_REASONING_EFFORT-none}
+  OPENAI_MAX_CALLS_PER_DAY: ${OPENAI_MAX_CALLS_PER_DAY:-50}
+
 services:
   db:
     image: postgres:17-bookworm
@@ -35,7 +41,8 @@ services:
 
   api:
     build: api
-    environment: *app-db
+    environment:
+      <<: [*app-db, *model]
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     depends_on:
@@ -59,6 +66,23 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 1g
+    init: true
+    restart: unless-stopped
+
+  # Nơi duy nhất giữ OPENAI_API_KEY. Chỉ gọi model khi người học yêu cầu phân tích một đoạn.
+  analyzer:
+    build: api
+    command: python -m app.analyzer
+    environment:
+      <<: [*app-db, *model]
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
     init: true
     restart: unless-stopped
 
