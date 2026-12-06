@@ -226,3 +226,7 @@ File mẫu: PDF và PNG do Edge xuất, Word và PowerPoint do LibreOffice xuấ
 - **Gọi OpenAI** bằng thư viện chuẩn (`urllib`), không thêm SDK. Mỗi lượt gọi, kể cả lỗi, được ghi vào `llm_calls` với usage nguyên văn từ API. Lượt gọi được ghi trong transaction riêng, nên nếu analyzer chết sau khi có kết quả thì lần chạy lại dùng lại kết quả đó.
 - **Lịch.** Mỗi ngày học nhận tối đa phút mỗi tuần chia cho số ngày học; mỗi tuần (thứ Hai tới Chủ Nhật) tối đa phút mỗi tuần. Bước dài được chia qua nhiều buổi, mỗi phần ít nhất 10 phút. Thời lượng là ước lượng: 10 phút tự kiểm tra cộng thời gian đọc đoạn lần đầu với 50 từ/phút, làm tròn 5 phút. "Hôm nay" tính theo giờ Việt Nam (UTC+7).
 - **Thay đổi lược đồ:** thêm file SQL đánh số vào [api/migrations](api/migrations). Dịch vụ `migrate` chạy các file chưa áp dụng mỗi lần khởi động. Không sửa file đã áp dụng.
+
+## Giấy phép
+
+[MIT](LICENSE).
