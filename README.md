@@ -1,8 +1,19 @@
 # StudyCompass
 
-Từ mục tiêu và tài liệu của người học tới lộ trình có trích dẫn, mẹo học và quiz có kiểm chứng. Web Next.js, API FastAPI, dữ liệu PostgreSQL, chạy bằng Docker Compose.
+**StudyCompass biến mục tiêu học và tài liệu của bạn thành một lộ trình học có trích dẫn, kèm mẹo ghi nhớ và quiz có kiểm chứng.**
 
-**Đã có: mốc 1 tới 6, phần nhận ảnh và các màn web của mốc 7. Phần đánh giá chất lượng trên tài liệu thật với OpenAI thật chưa làm.** Người học đăng nhập, tải tài liệu, đọc lại từng đoạn cùng vị trí trong file (mốc 1, 2); chọn một đoạn để trích khái niệm, xem từng khái niệm cạnh câu trích làm căn cứ, nhập mục tiêu và nhận lộ trình theo thứ tự tiên quyết kèm phần tài liệu còn thiếu (mốc 3); xếp lịch theo ngày rảnh, giờ rảnh và deadline, xếp lại khi lỡ buổi (mốc 4); mở trang học của từng bước với đoạn nguồn, mẹo mở đầu, cách luyện, chỗ hay nhầm, quiz đã kiểm chứng và nút “Chưa hiểu” (mốc 5); ghi từng lần trả lời, cập nhật mức nắm vững, tự thêm lượt ôn hoặc đổi nguồn kèm lý do, tính lại lịch và xem dashboard tiến độ (mốc 6).
+Bạn cho biết muốn học gì, mỗi tuần rảnh mấy giờ và hạn chót là ngày nào. Bạn tải giáo trình, slide, ghi chép hoặc ảnh chụp tài liệu lên, hoặc để StudyCompass tự tìm trang giải thích trên web. Từ đó StudyCompass:
+
+- **Đọc tài liệu và giữ vị trí:** chia thành từng đoạn, nhớ số trang, số slide hoặc tên mục, nên mọi thứ về sau đều mở lại được đúng chỗ trong tài liệu.
+- **Tìm khái niệm và thứ tự học:** khái niệm nào cần học trước khái niệm nào, mỗi khái niệm kèm câu trích làm căn cứ. Phần tài liệu còn thiếu được gọi tên để bạn bổ sung.
+- **Xếp lịch học:** chia các bước vào ngày rảnh theo đúng thứ tự và số giờ của bạn. Nếu không kịp hạn, cho biết thiếu bao nhiêu và để bạn chọn bớt phạm vi, thêm giờ hoặc lùi hạn. Lỡ buổi thì xếp lại.
+- **Trang học cho từng bước:** đoạn tài liệu gốc, mẹo mở đầu (ẩn dụ kèm chỗ đúng và chỗ không đúng), cách luyện hợp với loại kiến thức, chỗ hay nhầm, và nút “Chưa hiểu” để nhận cách giải thích khác.
+- **Quiz có căn cứ:** mỗi câu hỏi đi kèm đoạn trích thật sự hỗ trợ đáp án; câu nào thiếu căn cứ bị loại trước khi hiển thị. Chọn sai thì có mẹo phân biệt đúng chỗ nhầm.
+- **Theo dõi tiến độ:** ghi từng lần trả lời, ước lượng mức nắm vững từng khái niệm, tự thêm lượt ôn hoặc đổi nguồn khi cần và nói rõ lý do, kèm dashboard tiến độ.
+
+Tài liệu của mỗi người chỉ người đó thấy, và xóa được toàn bộ khi muốn.
+
+Kỹ thuật: web Next.js, API FastAPI, dữ liệu PostgreSQL, chạy bằng Docker Compose.
 
 | Màn web | Đường dẫn | Nội dung |
 | --- | --- | --- |
@@ -15,8 +26,6 @@ Từ mục tiêu và tài liệu của người học tới lộ trình có trí
 | Tiến độ | `/tien-do?muc-tieu=` | Mức nắm vững, buổi học, lượt ôn sắp tới, lịch sử đổi lộ trình |
 
 Đầu mọi trang có lời nhắc khi còn buổi học chưa hoàn thành.
-
-**Bản 2, đã có: tự research.** Khi tạo mục tiêu, người học chọn "Tự tìm tài liệu trên web" (chọn sẵn): hệ thống tìm trang giải thích các chủ đề, lưu thành nguồn có link gốc, trích khái niệm ở các đoạn nhắc tới chủ đề rồi dựng lộ trình, không cần tải gì lên. Người học vẫn tải thêm tài liệu của mình, và loại được từng nguồn. Chưa có: ghim nguồn, tự dựng lại lộ trình sau khi loại nguồn, vòng tìm thêm cho khái niệm nền còn thiếu.
 
 | Định dạng | Mỗi đoạn là | Vị trí trong `location` |
 | --- | --- | --- |
@@ -114,7 +123,7 @@ Trên trang `/docs`, bấm "Try it out" ở từng mục:
 8. `docker compose down`, rồi `docker compose up -d --wait`, và làm lại bước 5: kết quả giữ nguyên.
 9. Đăng ký và đăng nhập tài khoản thứ hai, Authorize bằng token mới. Gọi lại các đường ở bước 4, 5 và 6 với cùng ID: đều trả 404.
 
-### Mục tiêu, khái niệm, lộ trình và lịch (mốc 3, 4)
+### Mục tiêu, khái niệm, lộ trình và lịch
 
 Tiếp tục với tài khoản và `hai-muc.md` ở trên, sau khi đã cấu hình khóa:
 
@@ -128,7 +137,7 @@ Sửa mục tiêu bằng `PATCH /goals/{goal_id}`. Đổi ngày học hoặc s�
 15. Lỡ một buổi: `GET /sessions/{session_id}/missed` nêu các cách bù (chỉ tính, chưa đổi gì), rồi `POST` cùng đường dẫn với cách người học chọn. `{"option": "longer"}` tăng thời gian các buổi còn lại: ngân sách tuần nhỏ nhất để học xong không muộn hơn ngày cũ, được lưu vào mục tiêu. `{"option": "extra", "day": "..."}` thêm một buổi bù vào một ngày trống được đề xuất, ngoài ngày học thường lệ nhưng vẫn trong ngân sách tuần; không có ngày nào kịp thì đề xuất dồn về cuối lịch (`at_end`). Chỉ các buổi còn lại được xếp lại, buổi đã qua giữ nguyên. Không hoàn tác được.
 16. `POST /goals/{goal_id}/schedule/adjust` với `{"option": "hours"}` (hoặc `scope`, `deadline`): áp dụng lựa chọn rồi xếp lại.
 
-### Trang học (mốc 5)
+### Trang học
 
 17. `GET /goals/{goal_id}/steps/1/lesson`: trang học của bước 1. `source` có đoạn nguồn, `citation` (ví dụ `hai-muc.md, mục Lũy thừa và logarit › Logarit, đoạn 1, dòng 12`). Chưa tạo nội dung thì `quiz.status` là `not_generated`.
 18. `POST` cùng đường dẫn: tạo mẹo và quiz cho đoạn đang học (`202`), rồi `GET` lại tới khi `lesson.status` là `done`. Trang có `opening_tip` (ẩn dụ kèm `limits.holds` và `limits.breaks`), `practice` (cách luyện theo loại kiến thức kèm lý do), `highlights` (chỗ hay nhầm, vị trí trong `source.text`), `quiz.questions` (không lộ đáp án) và `rejected` (phần bị loại kèm lý do). Nếu đoạn không đủ thông tin, `quiz.status` là `insufficient` kèm lý do. Gọi `POST` lần nữa: `200`, dùng lại nội dung đã lưu.
@@ -136,14 +145,14 @@ Sửa mục tiêu bằng `PATCH /goals/{goal_id}`. Đổi ngày học hoặc s�
 20. `POST /goals/{goal_id}/steps/1/not-understood`: lần đầu hiện `alternative_tip` (giải thích khác, cùng nguồn); lần sau chuyển sang nguồn dự phòng (đoạn khác cũng giải thích khái niệm); hết thì báo cần thêm tài liệu.
 21. `POST /tips/{tip_id}/feedback` với `{"rating": "helpful"}`, `"confusing"` hoặc `"wrong"`. Mẹo bị báo sai được ẩn khỏi trang học của bạn.
 
-### Tiến độ (mốc 6)
+### Tiến độ
 
 22. `POST /goals/{goal_id}/steps/2/attempts` với `{"client_attempt_id": "<uuid mới cho mỗi lần bấm>", "question_id": "...", "choice": 1}`: ghi lần trả lời (`201`). Phản hồi có `result` (chấm và căn cứ), `mastery` (mức nắm vững ước tính trước và sau), `observed` (số lần trả lời, số câu đúng), `decision` (bước tiếp theo) và `adjustments` (thay đổi lộ trình kèm lý do). Gửi lại đúng yêu cầu đó: `200`, `duplicate: true`, không tính thêm. Dùng lại khóa cho câu trả lời khác: `409`.
 23. Sai do nhầm với khái niệm khác: thêm lượt ôn mẹo phân biệt. Sai mà khái niệm nền chưa nắm: thêm lượt ôn khái niệm nền. Còn lại: đọc lại đoạn nguồn. Sai lần thứ hai với câu hỏi từ cùng một nguồn: chuyển sang nguồn dự phòng (trang học đổi theo), hoặc báo cần thêm tài liệu nếu không còn nguồn. Mỗi thay đổi được lưu kèm lý do và lịch được xếp lại, lượt ôn nằm ngay trước phần còn lại của bước.
 24. `POST /goals/{goal_id}/reviews/{review_id}/done`: đã ôn xong, lượt ôn rời khỏi lịch.
 25. `GET /goals/{goal_id}/progress`: dashboard của mục tiêu. `next_action` dùng cùng quy tắc với `next_action` trong phản hồi ghi lần trả lời: xét toàn lộ trình theo thứ tự tiên quyết, ôn trước nếu có lượt ôn chờ, rồi bước đầu tiên chưa đạt ngưỡng; chỉ báo hoàn thành khi mọi bước đã đạt. `GET /dashboard`: mọi mục tiêu. `GET /goals/{goal_id}/attempts`: lịch sử trả lời. Tài khoản mới chưa có mục tiêu thì `goals` rỗng kèm hướng dẫn; mục tiêu chưa làm bài thì mỗi bước là “Chưa làm bài”, mức nắm vững “Chưa có lần trả lời”, điểm quiz “Chưa đủ dữ liệu”. `upcoming_reviews`: lượt ôn đang chờ kèm ngày của buổi (`null` khi chưa xếp) và đoạn cần đọc. `adjustments` gồm cả lý do của lộ trình cũ (`in_current_path: false`); `path_versions` là các lần dựng lộ trình, `reason` là `null` khi hệ thống không lưu lý do. `schedule.sessions`: buổi còn lại tính từ hôm nay, buổi đã qua, buổi đã lỡ; `studied` là `null` (“Chưa đo”) vì lịch không ghi nhận bạn có học hay không.
 
-### Tự research (Bản 2)
+### Tự tìm tài liệu trên web
 
 26. `POST /goals` với thêm `"research": true`, hoặc `POST /goals/{goal_id}/research` cho mục tiêu có sẵn (`202`; đang chạy thì trả trạng thái hiện tại). Không gọi được model (chưa đặt `OPENAI_MODEL`, hết lượt trong ngày) thì trả `503`/`429` và không tạo gì. Thiếu khóa thì lượt research kết thúc với `status: error` và lý do.
 27. `GET /goals/{goal_id}/research`: `status` lần lượt `searching` (model tìm, bộ tải tải từng trang), `reading` (worker đọc trang thành đoạn), `analyzing` (trích khái niệm, `analyses` là số đoạn thật), rồi `done` hoặc `error`. `sources` là trang đã lưu thành nguồn (link gốc, chủ đề, trạng thái đọc); `rejected` là trang bị bỏ kèm lý do: trùng, địa chỉ nội bộ (kể cả sau chuyển hướng), kiểu nội dung không đọc được, mã lỗi HTTP, quá lớn, quá lâu. `message` nêu phần chưa làm được, ví dụ đoạn trích lỗi hoặc trang không nhắc tới chủ đề. Xong thì lộ trình đã được dựng lại từ mọi đoạn đã phân tích, cả file người học tải lên.
@@ -189,7 +198,7 @@ python -m unittest tests/test_logic.py tests/test_lesson.py tests/test_mastery.p
 
 Lần chạy gần nhất (6/12/2026): cả 9 bài `acceptance_*.py` qua API đạt; `acceptance_web.py` đạt 59/59 bài trình duyệt; 58/58 test Python; `npm test` 253/253; `typecheck` và `lint` đạt. Đây là kết quả với dữ liệu mẫu và OpenAI giả, không phải chỉ số đo trên tập đánh giá độc lập.
 
-Bài mốc 3 tới 6, bài tự research và bài web **không gọi OpenAI thật và không ra Internet**: analyzer gọi máy chủ giả `tests/fake_openai/server.py` trả câu trả lời viết sẵn; trang web của bài tự research cũng nằm ở máy chủ giả, và chỉ trong bài thử tên máy đó được miễn chặn địa chỉ nội bộ (`FETCH_ALLOW_PRIVATE_HOSTS` trong `tests/fake_openai/compose.yaml`). Các bài này kiểm tra logic của hệ thống, không đo chất lượng model. Mọi bài thử đặt `OPENAI_API_KEY` rỗng hoặc khóa giả, nên khóa thật trong `.env` không được dùng.
+Các bài về khái niệm, lộ trình, lịch, trang học, tiến độ, tự research và bài web **không gọi OpenAI thật và không ra Internet**: analyzer gọi máy chủ giả `tests/fake_openai/server.py` trả câu trả lời viết sẵn; trang web của bài tự research cũng nằm ở máy chủ giả, và chỉ trong bài thử tên máy đó được miễn chặn địa chỉ nội bộ (`FETCH_ALLOW_PRIVATE_HOSTS` trong `tests/fake_openai/compose.yaml`). Các bài này kiểm tra logic của hệ thống, không đo chất lượng model. Mọi bài thử đặt `OPENAI_API_KEY` rỗng hoặc khóa giả, nên khóa thật trong `.env` không được dùng.
 
 Cần Python 3.11+ và Docker, không cần cài thư viện Python. Riêng `acceptance_web.py` cần Node và dùng Edge có sẵn trên Windows; nơi khác chạy trước `npx playwright install chromium` trong `web/`. Test form và route handler: `npm test` trong `web/`. Chạy lần lượt, không chạy song song. Bài thử dựng project Compose riêng `studycompass-test` ở cổng 8099 (API) và 8097 (web), chạy qua API thật rồi xóa project đó. Dữ liệu ở project `studycompass` không bị đụng tới.
 
@@ -213,10 +222,10 @@ File mẫu: PDF và PNG do Edge xuất, Word và PowerPoint do LibreOffice xuấ
 - **Chạy lại** giữ `id` của đoạn không đổi nội dung. Nếu lần chạy lại lỗi, các đoạn đã có vẫn còn.
 - **Cách ly.** Chỉ container `reader` mở file của người dùng. Container này không có mạng, không có thông tin cơ sở dữ liệu, hệ thống file chỉ đọc, và nói chuyện với worker qua Unix socket. Mỗi file được đọc trong một tiến trình riêng có giới hạn RAM, CPU, thời gian và không được ghi đĩa.
 - **Bộ đọc:** markdown-it-py, pypdf, python-docx, python-pptx, Tesseract (tiếng Việt và tiếng Anh). File chứa macro, file có mật khẩu và file giải nén quá 200 MB bị từ chối.
-- **Giới hạn đã biết của mốc 6.** Tham số BKT chưa hiệu chỉnh trên dữ liệu thật; cần khoảng 3 câu đúng liên tiếp từ đầu để đạt 95%. Trả lời lại cùng một câu vẫn được tính vào mức nắm vững. Chưa có nhảy cóc khi làm đúng nhanh và chưa kiểm tra nhanh nhiều khái niệm nền cùng lúc. Hiệu quả của điều chỉnh lộ trình: Chưa đo.
-- **Giới hạn đã biết của mốc 5.** Tự luận ngắn chấm bằng từ khóa, không gọi model: diễn đạt bằng từ đồng nghĩa có thể bị chấm thiếu ý. Chưa có mẹo “cầu nối từ thứ bạn đã biết” (cần hồ sơ người học, Bản 2). Tỉ lệ quiz có căn cứ và tỉ lệ mẹo đúng của `gpt-6-luna` trên tài liệu thật: Chưa đo.
+- **Giới hạn đã biết của tiến độ.** Tham số BKT chưa hiệu chỉnh trên dữ liệu thật; cần khoảng 3 câu đúng liên tiếp từ đầu để đạt 95%. Trả lời lại cùng một câu vẫn được tính vào mức nắm vững. Chưa có nhảy cóc khi làm đúng nhanh và chưa kiểm tra nhanh nhiều khái niệm nền cùng lúc. Hiệu quả của điều chỉnh lộ trình: Chưa đo.
+- **Giới hạn đã biết của trang học.** Tự luận ngắn chấm bằng từ khóa, không gọi model: diễn đạt bằng từ đồng nghĩa có thể bị chấm thiếu ý. Chưa có mẹo “cầu nối từ thứ bạn đã biết” (cần hồ sơ người học, Bản 2). Tỉ lệ quiz có căn cứ và tỉ lệ mẹo đúng của `gpt-6-luna` trên tài liệu thật: Chưa đo.
 - **Giới hạn của việc xóa dữ liệu.** Chưa có thao tác xóa hẳn tài khoản. Bản sao lưu cơ sở dữ liệu (nếu bạn tự tạo) không bị xóa theo.
-- **Giới hạn đã biết của mốc 3, 4.** Chủ đề mục tiêu được nhập thành danh sách `topics`; hệ thống chưa tự tách chủ đề từ câu mục tiêu. Thời lượng chưa học từ tốc độ thực tế. Từ mốc 6, bước đã nắm theo ước tính được bỏ khỏi lịch khi xếp lại. Chất lượng trích khái niệm của `gpt-6-luna` trên tài liệu tiếng Việt: Chưa đo.
+- **Giới hạn đã biết của lộ trình và lịch.** Chủ đề mục tiêu được nhập thành danh sách `topics`; hệ thống chưa tự tách chủ đề từ câu mục tiêu. Thời lượng chưa học từ tốc độ thực tế. Từ mốc 6, bước đã nắm theo ước tính được bỏ khỏi lịch khi xếp lại. Chất lượng trích khái niệm của `gpt-6-luna` trên tài liệu tiếng Việt: Chưa đo.
 - **Giới hạn đã biết.** PDF quét chưa được OCR tự động: tải ảnh từng trang. Công thức Word/PowerPoint hiện là `[công thức]`; hình, biểu đồ và SmartArt bên trong được đếm trong `warning` nhưng chưa đọc. Đầu/chân trang và chú thích cuối trang của Word chưa đọc. OCR dành cho chữ in, chụp thẳng (lệch dưới khoảng 3°): chữ viết tay, công thức và hình vẽ có thể sai hoặc bị bỏ.
 - **Trích khái niệm.** Model đề xuất khái niệm, tên khác, câu trích và quan hệ tiên quyết theo lược đồ JSON (Structured Outputs). Backend chỉ giữ khái niệm có câu trích nằm nguyên văn trong đoạn (bỏ qua khác biệt khoảng trắng, dấu nháy, ký hiệu Markdown) và câu đó nhắc tới khái niệm; tên khác phải xuất hiện trong đoạn; quan hệ tiên quyết phải có câu trích nhắc cả hai khái niệm. Phần bị loại được lưu kèm lý do. Đoạn tài liệu được gửi như dữ liệu, kèm chỉ dẫn bỏ qua mọi câu lệnh bên trong.
 - **Gộp tên và đồ thị.** Hai khái niệm là một khi chung một tên, không phân biệt hoa thường và kiểu đặt dấu ("lũy"/"luỹ"). Cạnh A → B chỉ có khi model nêu và câu trích được kiểm tra. Độ tin cậy = 0,6 (+0,1 mỗi căn cứ thêm, tối đa 2) ± 0,1 theo thứ tự xuất hiện trong tài liệu ± 0,1 theo việc đoạn giải thích B có nhắc A mà không ngược lại (ý tưởng RefD). Khi có chu trình, bỏ cạnh yếu nhất rồi kiểm tra lại. Tìm chu trình bằng ngăn xếp tường minh nên chuỗi tiên quyết dài (đã thử 1.200 khái niệm) không làm tràn ngăn xếp. Viết bằng Python thuần thay cho NetworkX vì đồ thị nhỏ.
