@@ -1,0 +1,163 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Giá trị lấy từ design-system/studycompass/MASTER.md (hướng C, "Sáng gọn"). */
+@theme inline {
+  --font-sans: var(--font-be-vietnam), sans-serif;
+  --font-source: var(--font-source-serif), serif;
+  --font-heading: var(--font-be-vietnam), sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-muted: var(--muted);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-ring: var(--ring);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-neutral: var(--neutral);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-destructive: var(--error);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  color-scheme: light;
+  --radius: 12px;
+  --background: #F4F6FB;
+  --foreground: #0F172A;
+  --card-foreground: #0F172A;
+  --popover-foreground: #0F172A;
+  --card: #FFFFFF;
+  --popover: #FFFFFF;
+  --muted: #EEF2F9;
+  --secondary: #EEF2F9;
+  --accent: #EAF1FE;
+  --secondary-foreground: #0F172A;
+  --accent-foreground: #0F172A;
+  --muted-foreground: #4B5568;
+  --primary: #1F5FE0;
+  --ring: #1F5FE0;
+  --primary-foreground: #FFFFFF;
+  --border: #E3E8F0;
+  --input: #7D8799;
+  --info: #1E4E8C;
+  --info-bg: #E8F0FA;
+  --error: #A61B1B;
+  --error-bg: #FDECEC;
+  --warn: #7A4A00;
+  --warn-bg: #FDF3DC;
+  --success: #1B6237;
+  --success-bg: #E6F4EA;
+  --neutral: #4A5160;
+  --neutral-bg: #ECEEF1;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0E1525;
+  --foreground: #E7ECF5;
+  --card-foreground: #E7ECF5;
+  --popover-foreground: #E7ECF5;
+  --card: #172033;
+  --popover: #172033;
+  --muted: #1F2A40;
+  --secondary: #1F2A40;
+  --accent: #1A2A4A;
+  --secondary-foreground: #E7ECF5;
+  --accent-foreground: #E7ECF5;
+  --muted-foreground: #A9B4C7;
+  --primary: #8AB4FF;
+  --ring: #8AB4FF;
+  --primary-foreground: #0A1A3A;
+  --border: #2A3550;
+  --input: #7A879E;
+  --info: #A9CBF5;
+  --info-bg: #182B45;
+  --error: #F7B0B0;
+  --error-bg: #421B1D;
+  --warn: #F0C878;
+  --warn-bg: #3A2B10;
+  --success: #97D6AC;
+  --success-bg: #15321F;
+  --neutral: #BCC4CF;
+  --neutral-bg: #2A3038;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    line-height: 1.6;
+    /* Phần tử nhận focus không bị thanh điều hướng che. */
+    scroll-padding: 5rem 0;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Thẻ tự dựng (border + bg-card) có bóng mềm như Card. */
+@layer components {
+  .section-heading {
+    color: #fff;
+    background: linear-gradient(110deg, #152f55, #164b67);
+  }
+  .section-heading::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: repeating-radial-gradient(circle at 87% 118%, transparent 0 24px, rgb(173 230 227 / 0.14) 24px 25px, transparent 26px 42px);
+    mask-image: linear-gradient(to right, transparent 25%, black);
+  }
+  .dark .section-heading {
+    background: linear-gradient(110deg, #1a304c, #154553);
+  }
+  .border.bg-card {
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 12px rgb(15 23 42 / 0.05);
+  }
+  .dark .border.bg-card {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  }
+}
+
+/* Ngoài layer để thắng outline-none của component. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

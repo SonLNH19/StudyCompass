@@ -36,10 +36,11 @@ class Unschedulable(ValueError):
 
 
 def plan(work, study_days, minutes_per_week: int, start: date,
-         used_by_day: dict | None = None, used_by_week: dict | None = None) -> list[dict]:
+         used_by_day: dict | None = None, used_by_week: dict | None = None, extra: dict | None = None) -> list[dict]:
     """work: [{"step": vị trí bước, "minutes": phút còn lại}] theo thứ tự lộ trình.
 
     used_by_day, used_by_week: số phút đã dành cho buổi khác được giữ lại (đã học hoặc chưa tới lượt xếp lại).
+    extra: {ngày: số phút} của buổi bù, được nằm ngoài ngày học nhưng vẫn trong ngân sách tuần.
     Trả [{"date", "minutes", "items": [{"step", "minutes"}]}].
     """
     days = set(study_days)
@@ -48,14 +49,17 @@ def plan(work, study_days, minutes_per_week: int, start: date,
     cap = daily_cap(minutes_per_week, days)
     if cap < MIN_PART:
         raise Unschedulable(f"Mỗi ngày học chỉ có {cap} phút, cần ít nhất {MIN_PART} phút.")
+    if (date.max - start).days <= MAX_PLAN_DAYS:
+        raise Unschedulable("Ngày bắt đầu quá xa.")
     used_by_day, used_by_week = dict(used_by_day or {}), dict(used_by_week or {})
     queue = [[w["step"], w["minutes"]] for w in work if w["minutes"] > 0]
     sessions, day = [], start
     while queue:
         if (day - start).days > MAX_PLAN_DAYS:
             raise Unschedulable("Không xếp được lịch trong 3 năm với ngân sách hiện tại.")
-        if day.isoweekday() in days:
-            free = min(cap - used_by_day.get(day, 0), minutes_per_week - used_by_week.get(week_of(day), 0))
+        limit = max(cap if day.isoweekday() in days else 0, (extra or {}).get(day, 0))
+        if limit:
+            free = min(limit - used_by_day.get(day, 0), minutes_per_week - used_by_week.get(week_of(day), 0))
             items = []
             while queue and free > 0:
                 step, left = queue[0]
@@ -101,7 +105,7 @@ def deadline_report(sessions, deadline: date, total_minutes: int) -> dict:
 
 
 def min_minutes_per_week(work, study_days, start, deadline, above: int = 0,
-                         used_by_day=None, used_by_week=None) -> int | None:
+                         used_by_day=None, used_by_week=None, extra=None) -> int | None:
     """Ngân sách tuần nhỏ nhất lớn hơn above (bước 15 phút) để xong trước deadline, hoặc None nếu không có.
 
     Không đề xuất quá 24 giờ cho một ngày học.
@@ -109,7 +113,7 @@ def min_minutes_per_week(work, study_days, start, deadline, above: int = 0,
     first = (above // HOURS_STEP_MINUTES + 1) * HOURS_STEP_MINUTES
     for weekly in range(first, 24 * 60 * len(set(study_days)) + 1, HOURS_STEP_MINUTES):
         try:
-            sessions = plan(work, study_days, weekly, start, used_by_day, used_by_week)
+            sessions = plan(work, study_days, weekly, start, used_by_day, used_by_week, extra)
         except Unschedulable:
             continue
         if not sessions or sessions[-1]["date"] <= deadline:

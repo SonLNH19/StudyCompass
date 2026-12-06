@@ -16,6 +16,7 @@ from app import concept_extraction as ce  # noqa: E402
 from app import concept_graph as cg  # noqa: E402
 from app import llm  # noqa: E402
 from app import scheduling as sch  # noqa: E402
+from app.citations import citation, with_citations  # noqa: E402
 from app.textnorm import find_quote, name_key  # noqa: E402
 
 CHUNK_A = "Hàm số mũ, còn gọi là hàm mũ, là hàm số có dạng y = a^x với a > 0 và a ≠ 1."
@@ -34,6 +35,13 @@ def analysis(chunk_id, rank, text, concepts):
 
 
 class Quotes(unittest.TestCase):
+    def test_quote_offsets_reference_original_unicode_text(self):
+        import unicodedata
+        quote = "Khái niệm về số mũ"
+        source = unicodedata.normalize("NFD", "Mở đầu. " + quote) + "."
+        start, end = find_quote(source, quote)
+        self.assertEqual(source[start:end], unicodedata.normalize("NFD", quote))
+
     def test_find_quote_tolerates_markup_and_spacing(self):
         text = "## Mục\n- **Logarit** cơ số a của b là số mũ\n  cần đặt lên a."
         start, end = find_quote(text, "Logarit cơ số a của b là số mũ cần đặt lên a.")
@@ -132,6 +140,40 @@ class Graph(unittest.TestCase):
         kinds = {(m["kind"], m["name"]) for m in path["missing"]}
         self.assertEqual(kinds, {("topic", "Tích phân"), ("prerequisite", "giới hạn")})
         self.assertEqual([s["concept_name"] for s in path["steps"]], ["Đạo hàm của logarit"])
+
+
+class LongChain(unittest.TestCase):
+    """Chuỗi tiên quyết dài không được làm tràn ngăn xếp đệ quy (lỗi tái hiện với 1.200 nút)."""
+    N = 1200
+
+    @staticmethod
+    def name(i):
+        return f"Khái niệm số {i:04d}"
+
+    def chain(self, extra=()):
+        analyses = [analysis(f"c{1:04d}", 1, f"{self.name(1)} là điểm bắt đầu.", [concept(self.name(1), f"{self.name(1)} là điểm bắt đầu.")])]
+        for i in range(2, self.N + 1):
+            text = f"{self.name(i)} cần {self.name(i - 1)} trước."
+            analyses.append(analysis(f"c{i:04d}", i, text, [
+                concept(self.name(i), text, prerequisites=[(self.name(i - 1), text)]),
+                concept(self.name(i - 1), text, defined=False)]))
+        return analyses + list(extra)
+
+    def test_chain_of_1200_gives_1200_steps_in_order(self):
+        g = cg.build_graph(self.chain())
+        self.assertEqual(g["removed_edges"], [])
+        path = cg.build_path(g, [self.name(self.N)])
+        self.assertEqual([s["concept_name"] for s in path["steps"]], [self.name(i) for i in range(1, self.N + 1)])
+
+    def test_weak_cycle_edge_is_the_one_removed(self):
+        text = f"Có ý kiến cho rằng {self.name(1)} chỉ hiểu được sau {self.name(self.N)}."
+        g = cg.build_graph(self.chain([analysis("cx", self.N + 1, text, [
+            concept(self.name(1), text, defined=False, prerequisites=[(self.name(self.N), text)])])]))
+        [removed] = g["removed_edges"]
+        self.assertEqual((removed["from"], removed["to"]), (name_key(self.name(self.N)), name_key(self.name(1))))
+        self.assertLess(removed["confidence"], min(e["confidence"] for e in g["edges"]))
+        self.assertEqual(len(g["edges"]), self.N - 1)
+        self.assertEqual(len(cg.build_path(g, [self.name(self.N)])["steps"]), self.N)
 
 
 class Schedule(unittest.TestCase):
@@ -256,6 +298,25 @@ class Client(unittest.TestCase):
         call = llm.create_response(config, {})
         self.assertEqual(call.status, "network_error")
         self.assertTrue(call.retryable)
+
+
+class Citations(unittest.TestCase):
+    def test_label_per_format(self):
+        for location, expected in [
+                ({"page": 2}, "f, trang 2"),
+                ({"slide": 2, "heading_path": ["Logarit"], "notes": True}, "f, slide 2 (ghi chú)"),
+                ({"heading_path": ["A", "B"], "paragraph": 1}, "f, mục A › B, đoạn 1"),
+                ({"paragraph": 1, "line_start": 3, "line_end": 5}, "f, đoạn 1, dòng 3–5"),
+                ({"paragraph": 3, "box": [0, 0, 1, 1], "ocr_confidence": 82}, "f, khối chữ 3")]:
+            self.assertEqual(citation("f", location), expected)
+
+    def test_evidence_takes_label_of_its_chunk(self):
+        view = with_citations({"edges": [{"evidence": [{"chunk_id": "c1", "quote": {}}]}],
+                               "missing": [{"evidence": {"chunk_id": "mất", "quote": {}}}],
+                               "chunks": [{"id": "c1", "filename": "f", "location": {"page": 2}}]})
+        self.assertEqual(view["edges"][0]["evidence"][0]["citation"], "f, trang 2")
+        self.assertIsNone(view["missing"][0]["evidence"]["citation"])
+        self.assertIsNone(with_citations(None))
 
 
 if __name__ == "__main__":

@@ -7,3 +7,5 @@ IMPLEMENTATION.md
 AGENTS.md
 *.log
 
+.claude/
+HANDOFF.md

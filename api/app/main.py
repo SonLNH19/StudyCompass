@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from . import analysis_api, auth, goals, sources
+from . import analysis_api, assessments, auth, goals, lessons, privacy, progress, research_api, sources, topic_suggestions
 from .db import pool
 
 
@@ -20,6 +20,12 @@ app.include_router(auth.router)
 app.include_router(sources.router)
 app.include_router(analysis_api.router)
 app.include_router(goals.router)
+app.include_router(topic_suggestions.router)
+app.include_router(lessons.router)
+app.include_router(progress.router)
+app.include_router(assessments.router)
+app.include_router(research_api.router)
+app.include_router(privacy.router)
 
 
 @app.middleware("http")

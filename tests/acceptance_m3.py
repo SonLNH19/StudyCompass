@@ -13,7 +13,7 @@ import acceptance_m1 as m1
 from acceptance_m1 import account, app_sql, call, compose, ok, read, run
 
 m1.ENV |= {
-    "COMPOSE_FILE": os.pathsep.join(["compose.yaml", "tests/fake_openai/compose.yaml"]),
+    "COMPOSE_FILE": os.pathsep.join(["compose.yaml", "tests/mailbox/compose.yaml", "tests/fake_openai/compose.yaml"]),
     "OPENAI_MODEL": "gpt-6-luna", "OPENAI_REASONING_EFFORT": "none", "OPENAI_MAX_CALLS_PER_DAY": "50",
 }
 FAKE = "http://127.0.0.1:8098"
@@ -176,6 +176,8 @@ def main():
     [removed] = graph["removed_edges"]
     assert (removed["from_name"], removed["to_name"]) == ("Logarit", "Hàm số mũ"), removed
     assert removed["confidence"] < edges[("Hàm số mũ", "Logarit")]["confidence"] and "chu trình" in removed["reason"]
+    assert all(e["citation"] for edge in [*graph["edges"], removed] for e in edge["evidence"]), graph
+    assert all(e["citation"] for c in graph["concepts"] for e in c["evidence"]), graph
     assert [u["name"] for u in graph["unresolved"]] == ["giới hạn"], graph["unresolved"]
     ok("A có hai tên được gộp thành một khái niệm; chu trình bị phá bằng cạnh yếu nhất; cạnh có độ tin cậy")
 
@@ -185,7 +187,8 @@ def main():
     status, goal = call("POST", "/goals", an, goal_body)
     assert status == 201 and goal["minutes_per_week"] == 120 and goal["study_days"] == [2, 6], goal
     for bad in [{**goal_body, "study_days": [0]}, {**goal_body, "study_days": [2, 2]}, {**goal_body, "deadline": "2020-01-01"},
-                {**goal_body, "topics": []}, {**goal_body, "hours_per_week": 0}]:
+                {**goal_body, "topics": []}, {**goal_body, "hours_per_week": 0}, {**goal_body, "hours_per_week": 0.001},
+                {**goal_body, "title": "  "}, {**goal_body, "title": "a\0b"}, {**goal_body, "topics": ["a\0b"]}]:
         assert call("POST", "/goals", an, bad)[0] == 422, bad
     status, path = call("POST", f"/goals/{goal['id']}/path", an)
     assert status == 201, path
@@ -194,6 +197,7 @@ def main():
     for step in path["steps"]:
         status, chunk = call("GET", step["open"], an)
         assert status == 200 and chunk["id"] == step["chunk"]["id"], (status, chunk)
+        assert chunk["citation"] and chunk["citation"] == step["chunk"]["citation"], (chunk, step)
         assert chunk["text"][step["quote"]["start"]:step["quote"]["end"]] == step["quote"]["text"], step
         assert step["estimated_minutes"] > 0 and step["reason"], step
     assert path["steps"][0]["chunk"]["id"] == ids["A"]          # mở đoạn định nghĩa, không phải đoạn chỉ nhắc tên
@@ -203,6 +207,17 @@ def main():
     assert "Đạo hàm của logarit" in missing[("prerequisite", "giới hạn")]["message"]
     assert call("GET", f"/goals/{goal['id']}/path", an) == (200, path)
     ok("lộ trình: A xuất hiện một lần và đứng trước B; mỗi bước mở được đoạn nguồn; chỉ ra chủ đề và phần nền còn thiếu")
+
+    # Phần thiếu có xuất hiện trong đoạn chưa phân tích: lộ trình vẫn dựng được và chỉ ra đoạn đó.
+    hint = read(an, "# Tích phân\n\nTích phân là phép toán ngược của đạo hàm.".encode(), "tich-phan.md")
+    hinted_goal = call("POST", "/goals", an, {**goal_body, "topics": ["Tích phân"]})[1]
+    status, hinted = call("POST", f"/goals/{hinted_goal['id']}/path", an)
+    assert status == 201 and hinted["steps"] == [], (status, hinted)
+    [item] = hinted["missing"]
+    assert {(h["source_id"], h["chunk_id"], h["citation"]) for h in item["unanalyzed_chunks"]} == {
+        (hint["id"], c["id"], c["citation"]) for c in hint["chunks"] if "Tích phân" in c["text"]}, item
+    assert call("GET", f"/goals/{hinted_goal['id']}/path", an) == (200, hinted)
+    ok("phần thiếu có trong đoạn chưa phân tích: lộ trình dựng được, kèm đoạn nên phân tích")
 
     # Đoạn quá dài: từ chối trước khi gọi model.
     long_source = read(an, ("# Dài\n\n" + "Câu rất dài về hàm mũ. " * 400).encode(), "dai.md")

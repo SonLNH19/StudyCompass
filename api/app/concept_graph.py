@@ -125,31 +125,36 @@ def _edge(concepts, texts, a, b, evidence):
 
 
 def _find_cycle(nodes, edges):
+    """Một chu trình (danh sách cạnh) hoặc None. Duyệt sâu bằng ngăn xếp tường minh, không đệ quy,
+    để chuỗi tiên quyết dài bao nhiêu cũng không tràn ngăn xếp."""
     out = {}
     for e in edges:
         out.setdefault(e["from"], []).append(e)
-    state, stack = {}, []
-
-    def visit(n):
-        state[n] = 1
-        for e in out.get(n, []):
-            stack.append(e)
-            if state.get(e["to"]) == 1:
-                start = next(i for i, s in enumerate(stack) if s["from"] == e["to"])
-                return stack[start:]
-            if state.get(e["to"]) is None:
-                found = visit(e["to"])
-                if found:
-                    return found
-            stack.pop()
-        state[n] = 2
-        return None
-
-    for n in sorted(nodes):
-        if state.get(n) is None:
-            found = visit(n)
-            if found:
-                return found
+    state = {}                      # 1: đang trên đường đi, 2: đã xét xong
+    for root in sorted(nodes):
+        if root in state:
+            continue
+        state[root] = 1
+        path = []                   # cạnh từ root tới đỉnh đang xét
+        frames = [(root, iter(out.get(root, [])))]
+        while frames:
+            node, pending = frames[-1]
+            edge = next(pending, None)
+            if edge is None:
+                state[node] = 2
+                frames.pop()
+                if path:
+                    path.pop()
+                continue
+            target = edge["to"]
+            if state.get(target) == 1:
+                cycle = path + [edge]
+                start = next(i for i, e in enumerate(cycle) if e["from"] == target)
+                return cycle[start:]
+            if target not in state:
+                state[target] = 1
+                path.append(edge)
+                frames.append((target, iter(out.get(target, []))))
     return None
 
 
@@ -195,25 +200,20 @@ def _merge_unresolved(items):
     return list(merged.values())
 
 
-def find_concept(graph, name: str) -> str | None:
-    key = name_key(name)
-    for k, c in graph["concepts"].items():
-        if key in (name_key(n) for n in _all_names(c)):
-            return k
-    return None
-
-
 def build_path(graph: dict, topics: list[str]) -> dict:
     """Các bước học cho mục tiêu: khái niệm cần đạt cùng mọi khái niệm nền của chúng, theo thứ tự tiên quyết."""
     concepts = graph["concepts"]
-    targets, unmatched = [], []
+    by_name = {name_key(n): k for k, c in concepts.items() for n in _all_names(c)}
+    targets, unmatched = set(), []
     for topic in topics:
-        key = find_concept(graph, topic)
-        (targets.append(key) if key else unmatched.append(topic))
+        key = by_name.get(name_key(topic))
+        (targets.add(key) if key else unmatched.append(topic))
 
     parents = {k: [] for k in concepts}
+    children = {k: [] for k in concepts}
     for e in graph["edges"]:
         parents[e["to"]].append(e)
+        children[e["from"]].append(e["to"])
     needed, frontier = set(), list(targets)
     while frontier:
         k = frontier.pop()
@@ -228,7 +228,7 @@ def build_path(graph: dict, topics: list[str]) -> dict:
         c = concepts[key]
         best = c["evidence"][0]
         requires = [concepts[e["from"]]["name"] for e in parents[key]]
-        needed_for = [concepts[e["to"]]["name"] for e in graph["edges"] if e["from"] == key and e["to"] in needed]
+        needed_for = [concepts[child]["name"] for child in children[key] if child in needed]
         reason = []
         if key in targets:
             reason.append("Khái niệm trong mục tiêu.")

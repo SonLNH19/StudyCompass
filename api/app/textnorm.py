@@ -1,4 +1,5 @@
 """Chuẩn hóa chữ tiếng Việt để so tên khái niệm và tìm câu trích trong đoạn nguồn. Không phụ thuộc thư viện ngoài."""
+from functools import cached_property
 import re
 import unicodedata
 
@@ -53,20 +54,49 @@ def _comparable(text: str, skip: set[int] = frozenset()) -> tuple[str, list[int]
     return "".join(chars), origin
 
 
-def find_quote(text: str, quote: str) -> tuple[int, int] | None:
-    """Vị trí [đầu, cuối) của câu trích trong đoạn, hoặc None nếu đoạn không chứa câu đó.
+class QuoteIndex:
+    """Dùng lại văn bản so sánh và vị trí nguồn trong một lần kiểm chứng."""
+    def __init__(self, text: str):
+        self.text = text
 
-    So nguyên văn, chỉ bỏ qua khác biệt về khoảng trắng, kiểu dấu nháy/gạch, ký hiệu Markdown và
-    dấu đầu dòng danh sách. Hai chuỗi đều được đưa về NFC trước.
-    """
-    text, quote = unicodedata.normalize("NFC", text), unicodedata.normalize("NFC", quote)
-    bullets = {i for m in _BULLET.finditer(text) for i in range(m.start(), m.end())}
-    haystack, origin = _comparable(text, bullets)
-    needle, _ = _comparable(quote.strip())
-    needle = needle.strip()
-    if not needle:
+    @cached_property
+    def _source(self):
+        text = unicodedata.normalize("NFC", self.text)
+        bullets = {i for m in _BULLET.finditer(text) for i in range(m.start(), m.end())}
+        comparable, origin = _comparable(text, bullets)
+        boundaries = None
+        if text != self.text:
+            # So khớp trên NFC nhưng API trả vị trí trong chuỗi gốc. Hai dạng
+            # có cùng độ dài sau phân rã chuẩn ở mỗi ranh giới tương ứng.
+            raw_offsets = {0: 0}
+            offset = 0
+            for i, ch in enumerate(self.text, 1):
+                offset += len(unicodedata.normalize("NFD", ch))
+                raw_offsets[offset] = i
+            boundaries = [0]
+            offset = 0
+            for ch in text:
+                offset += len(unicodedata.normalize("NFD", ch))
+                boundaries.append(raw_offsets.get(offset))
+        return comparable, origin, text, boundaries
+
+    def find(self, quote: str) -> tuple[int, int] | None:
+        needle, _ = _comparable(unicodedata.normalize("NFC", quote).strip())
+        needle = needle.strip()
+        if not needle:
+            return None
+        haystack, origin, text, boundaries = self._source
+        at = haystack.find(needle)
+        while at >= 0:
+            start, end = origin[at], origin[at + len(needle) - 1] + 1
+            if boundaries is None:
+                return start, end
+            first, last = boundaries[start], boundaries[end]
+            if first is not None and last is not None and unicodedata.normalize("NFC", self.text[first:last]) == text[start:end]:
+                return first, last
+            at = haystack.find(needle, at + 1)
         return None
-    at = haystack.find(needle)
-    if at < 0:
-        return None
-    return origin[at], origin[at + len(needle) - 1] + 1
+
+
+def find_quote(text: str, quote: str) -> tuple[int, int] | None:
+    return QuoteIndex(text).find(quote)

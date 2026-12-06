@@ -70,6 +70,7 @@ def check_formats(an):
     pdf = files["pdf"]
     assert [c["location"] for c in pdf["chunks"]] == [{"page": 1}, {"page": 2}], pdf
     assert chunk_with(pdf, POWER)["location"] == {"page": 1} and chunk_with(pdf, LOG)["location"] == {"page": 2}
+    assert chunk_with(pdf, LOG)["citation"] == "Lũy thừa.pdf, trang 2"
     ok("PDF: đoạn trích nằm đúng trang 1 và trang 2")
 
     docx = files["docx"]

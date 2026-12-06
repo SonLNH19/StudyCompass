@@ -15,6 +15,7 @@ READERS = {
     ".jpg": "image",
     ".jpeg": "image",
     ".webp": "image",
+    ".html": "html",  # chỉ trang do chế độ tự research tải về; người học không tải lên được
 }
 
 

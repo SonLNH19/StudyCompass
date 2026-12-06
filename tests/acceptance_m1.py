@@ -16,11 +16,12 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = "studycompass-test"
 PORT = "8099"
+WEB_PORT = "8097"
 BASE = f"http://127.0.0.1:{PORT}"
 # Không có khóa mô hình nào: mốc 1 phải chạy được hoàn toàn bằng đọc file. Đặt khóa rỗng ở đây để
 # khóa thật trong .env (nếu có) không bao giờ lọt vào project thử.
 ENV = {k: v for k, v in os.environ.items() if not k.startswith("OPENAI_")}
-ENV |= {"API_PORT": PORT, "POSTGRES_PASSWORD": "test-admin", "APP_DB_PASSWORD": "test-app'\"",
+ENV |= {"API_PORT": PORT, "WEB_PORT": WEB_PORT, "POSTGRES_PASSWORD": "test-admin", "APP_DB_PASSWORD": "test-app'\"",
         "OPENAI_API_KEY": "", "OPENAI_BASE_URL": "http://127.0.0.1:9/khong-dung"}
 SAMPLE = (ROOT / "samples" / "hai-muc.md").read_bytes()
 
@@ -81,9 +82,17 @@ def read(token, content, name="bai.md"):
     return call("GET", f"/sources/{source['id']}/chunks", token)[1]
 
 
+ENV["COMPOSE_FILE"] = os.pathsep.join(["compose.yaml", "tests/mailbox/compose.yaml"])
+
+
 def account(email):
     body = {"email": email, "password": "mat-khau-thu"}
-    assert call("POST", "/auth/register", body=body)[0] == 201
+    assert call("POST", "/auth/register", body=body)[0] == 202
+    assert call("POST", "/auth/login", body=body)[0] == 401
+    with urllib.request.urlopen("http://127.0.0.1:8096/" + quote(email)) as inbox:
+        code = inbox.read().decode()
+    assert call("POST", "/auth/verify", body={**body, "code": code})[0] == 201
+    assert call("POST", "/auth/verify", body={**body, "code": code})[0] == 400
     status, session = call("POST", "/auth/login", body=body)
     assert status == 200
     return session["token"]

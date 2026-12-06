@@ -48,6 +48,9 @@ def login(base, email, password):
     status, session = call(base, "POST", "/auth/login", body=body)
     if status == 401:
         status, created = call(base, "POST", "/auth/register", body=body)
+        if status == 202:
+            code = input(f"Nhập mã OTP đã gửi tới {email}: ").strip()
+            status, created = call(base, "POST", "/auth/verify", body={**body, "code": code})
         if status != 201:
             sys.exit(f"Không đăng nhập hay đăng ký được: {created}")
         status, session = call(base, "POST", "/auth/login", body=body)

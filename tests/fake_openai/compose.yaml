@@ -7,7 +7,13 @@ services:
       - ./tests/fake_openai:/srv:ro
     ports:
       - "127.0.0.1:8098:8080"
+    networks: [default, egress]
     init: true
+
+  # Trang web giả nằm ở máy chủ giả (địa chỉ nội bộ): chỉ tên máy này được miễn chặn, và chỉ trong bài thử.
+  fetcher:
+    environment:
+      FETCH_ALLOW_PRIVATE_HOSTS: fake-openai
 
   analyzer:
     environment:

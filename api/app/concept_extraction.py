@@ -5,7 +5,7 @@ nằm nguyên văn trong đoạn nguồn và câu đó nhắc tới đúng khái
 """
 import hashlib
 
-from .textnorm import contains_name, find_quote, name_key
+from .textnorm import QuoteIndex, contains_name, name_key
 
 # Đổi khi sửa lời nhắc, lược đồ hoặc quy tắc kiểm tra: kết quả cũ không được dùng lại cho phiên bản mới.
 PROMPT_VERSION = "concepts-v1"
@@ -88,7 +88,7 @@ def request_body(model: str, chunk_text: str, reasoning_effort: str) -> dict:
     return body
 
 
-def _quote(text: str, quote, names: list[str]) -> tuple[dict | None, str | None]:
+def _quote(source: QuoteIndex, quote, names: list[str]) -> tuple[dict | None, str | None]:
     """Câu trích đã kiểm tra kèm vị trí, hoặc lý do loại."""
     if not isinstance(quote, str) or not quote.strip():
         return None, "thiếu câu trích"
@@ -97,10 +97,10 @@ def _quote(text: str, quote, names: list[str]) -> tuple[dict | None, str | None]
         return None, f"câu trích dài quá {MAX_QUOTE_CHARS} ký tự"
     if len(quote) < MIN_QUOTE_CHARS:
         return None, "câu trích quá ngắn để làm căn cứ"
-    span = find_quote(text, quote)
+    span = source.find(quote)
     if not span:
         return None, "câu trích không có nguyên văn trong đoạn nguồn"
-    exact = text[span[0]:span[1]]
+    exact = source.text[span[0]:span[1]]
     missing = [n for n in names if not contains_name(exact, n)]
     if missing:
         return None, f"câu trích không nhắc tới {', '.join(repr(n) for n in missing)}"
@@ -120,6 +120,7 @@ def verify(chunk_text: str, output: dict) -> dict:
     items = output.get("concepts") if isinstance(output, dict) else None
     if not isinstance(items, list):
         return {"concepts": [], "rejected": [{"item": output, "reason": "kết quả không đúng lược đồ"}]}
+    source = QuoteIndex(chunk_text)
     for index, item in enumerate(items):
         if index >= MAX_CONCEPTS:
             rejected.append({"item": item, "reason": f"vượt quá {MAX_CONCEPTS} khái niệm"})
@@ -136,7 +137,7 @@ def verify(chunk_text: str, output: dict) -> dict:
             # Tên gọi khác quyết định việc gộp khái niệm, nên phải có trong đoạn.
             (aliases if contains_name(chunk_text, alias) else dropped_aliases).append(alias)
         names = [name, *aliases]
-        quote, reason = _quote(chunk_text, item.get("quote"), [])
+        quote, reason = _quote(source, item.get("quote"), [])
         if quote and not any(contains_name(quote["text"], n) for n in names):
             quote, reason = None, f"câu trích không nhắc tới {name!r}"
         if not quote:
@@ -151,7 +152,7 @@ def verify(chunk_text: str, output: dict) -> dict:
             if any(name_key(pre_name) == name_key(n) for n in names):
                 rejected.append({"item": prerequisite, "concept": name, "reason": "khái niệm không thể là nền của chính nó"})
                 continue
-            pre_quote, reason = _quote(chunk_text, prerequisite.get("quote"), [pre_name])
+            pre_quote, reason = _quote(source, prerequisite.get("quote"), [pre_name])
             if pre_quote and not any(contains_name(pre_quote["text"], n) for n in names):
                 pre_quote, reason = None, f"câu trích không nhắc tới {name!r}"
             if not pre_quote:
