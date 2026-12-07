@@ -13,6 +13,29 @@ Bạn cho biết muốn học gì, mỗi tuần rảnh mấy giờ và hạn ch�
 
 Tài liệu của mỗi người chỉ người đó thấy, và xóa được toàn bộ khi muốn.
 
+## Xem nhanh
+
+![Một vòng học trên web StudyCompass: tài liệu, bản đồ kiến thức, lịch học, trang học, trả lời sai, lượt ôn và tiến độ](docs/demo/vong-hoc.gif)
+
+Một vòng học: tải tài liệu và xem trạng thái đọc → bản đồ kiến thức, mỗi cạnh có câu trích làm căn cứ → lịch học theo ngày → trang học với mẹo mở đầu và đoạn nguồn → chọn sai, nhận mẹo phân biệt ngay chỗ nhầm → lộ trình thêm lượt ôn kèm lý do → tiến độ sau lần sai.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/demo/trang-hoc.png" alt="Trang học: mẹo mở đầu dạng ẩn dụ kèm điểm giống và giới hạn, câu trích và vị trí trong tài liệu, đoạn nguồn có đánh dấu chỗ hay nhầm"><br>Trang học: ẩn dụ kèm chỗ đúng, chỗ không đúng và câu trích có vị trí.</td>
+    <td width="50%"><img src="docs/demo/tra-loi-sai.png" alt="Chọn sai đáp án: báo nhầm với khái niệm Độ đặc hiệu, mẹo phân biệt kèm câu trích từ nguồn của cả hai khái niệm"><br>Chọn sai: mẹo phân biệt kèm câu trích từ nguồn của cả hai khái niệm.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/demo/ban-do-kien-thuc.png" alt="Bản đồ kiến thức Hàm số mũ, Logarit, Đạo hàm của logarit; cạnh kèm độ tin cậy, cạnh bị bỏ để phá chu trình và tài liệu còn thiếu"><br>Bản đồ kiến thức, cạnh bị bỏ để phá chu trình và phần tài liệu còn thiếu.</td>
+    <td width="50%"><img src="docs/demo/tien-do.png" alt="Tiến độ: mức nắm vững ước tính từng khái niệm, lượt ôn sắp tới và lịch sử đổi lộ trình kèm lý do"><br>Tiến độ: mức nắm vững ước tính, lượt ôn sắp tới, lý do đổi lộ trình.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/demo/lich-hoc.png" alt="Lịch học theo tuần: các bước theo thứ tự tiên quyết, thời lượng dự tính, nút lỡ buổi và kiểm tra cuối ngày"><br>Lịch học: bước theo thứ tự tiên quyết, thời lượng dự tính, lỡ buổi.</td>
+    <td></td>
+  </tr>
+</table>
+
+Ảnh do bài thử trình duyệt `tests/acceptance_web.py` chụp ngày 6/12/2026, trên tài khoản thử và tài liệu thử. Khái niệm, mẹo và quiz trong ảnh là câu trả lời viết sẵn của máy chủ OpenAI giả (`tests/fake_openai/server.py`, nội dung ở `web/e2e/lesson-fixture.ts`), không phải đầu ra của model thật. Các con số trong ảnh (độ tin cậy cạnh, mức nắm vững 15,4%, thời lượng) do hệ thống tính từ dữ liệu thử đó, không phải số liệu sản phẩm. GIF ghép 7 ảnh chụp, mỗi ảnh 2,5 giây, không phải video quay màn hình. Tạo lại sau khi chạy bài thử trình duyệt: `pip install pillow`, rồi `python scripts/tao_anh_demo.py`.
+
 Kỹ thuật: web Next.js, API FastAPI, dữ liệu PostgreSQL, chạy bằng Docker Compose.
 
 | Màn web | Đường dẫn | Nội dung |
@@ -49,20 +72,49 @@ Kỹ thuật: web Next.js, API FastAPI, dữ liệu PostgreSQL, chạy bằng Do
 | [design-system](design-system/studycompass/MASTER.md) | Quy định giao diện |
 | [tests](tests) | Bài nghiệm thu qua API thật, máy chủ OpenAI và hộp thư giả |
 | [samples](samples) | File mẫu cho bài thử |
-| [scripts](scripts) | Thử một đoạn với OpenAI thật |
+| [scripts](scripts) | Thử một đoạn với OpenAI thật; tạo ảnh demo cho README |
+| [docs/demo](docs/demo) | Ảnh và GIF demo trong README |
 
 ## Chạy
 
-Cần Docker có Compose v2. Tải và đọc tài liệu không cần OpenAI API key; chỉ phần trích khái niệm cần. Trong thư mục này:
+Cần Docker có Compose v2 (trên Windows là Docker Desktop). Tải và đọc tài liệu không cần OpenAI API key; trích khái niệm, tạo mẹo và quiz, tự research và gợi ý chủ đề thì cần. Các lệnh dưới đây chạy trong PowerShell, ở thư mục này.
 
-```powershell
-Copy-Item .env.example .env   # rồi đổi hai mật khẩu trong .env
-docker compose up -d --build --wait
-```
+1. Tạo `.env` rồi đổi `POSTGRES_PASSWORD` và `APP_DB_PASSWORD` trong đó:
 
-Mở web ở <http://127.0.0.1:3000>, trang thử API ở <http://127.0.0.1:8000/docs>. Đổi cổng bằng `WEB_PORT` và `API_PORT` trong `.env`. Lần dựng đầu tải thêm Tesseract nên lâu hơn.
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. Chọn cách nhận mã xác nhận. Đăng ký tài khoản mới cần mã 6 chữ số gửi qua email; chưa cấu hình gửi thư thì nút Đăng ký báo “Máy chủ chưa cấu hình địa chỉ gửi email xác nhận.”
+   - **Gửi email thật:** điền `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` trong `.env` (xem [Gửi email xác nhận](#gửi-email-xác-nhận)), rồi:
+
+     ```powershell
+     docker compose up -d --build --wait
+     ```
+
+   - **Chỉ thử trên máy, không gửi email:** thêm hộp thư thử mà các bài nghiệm thu dùng:
+
+     ```powershell
+     docker compose -f compose.yaml -f tests/mailbox/compose.yaml up -d --build --wait
+     ```
+
+     Sau khi bấm Đăng ký, mở `http://127.0.0.1:8096/<email vừa đăng ký>` để đọc mã. Mọi chương trình trên máy đều đọc được mã ở cổng này, nên chỉ dùng cách này để thử. Các lệnh `docker compose up` về sau cũng phải kèm hai `-f` như trên; chạy không kèm thì API được dựng lại với cấu hình gửi email thật.
+
+3. Mở web ở <http://127.0.0.1:3000>, trang thử API ở <http://127.0.0.1:8000/docs>. Đổi cổng bằng `WEB_PORT` và `API_PORT` trong `.env`. Lần dựng đầu tải thêm Tesseract nên lâu hơn.
 
 Mọi mật khẩu và khóa chỉ nằm trong `.env`, file này nằm trong `.gitignore`. Không đưa `.env` lên Git.
+
+### Dùng thử trên web
+
+1. Mở **Đăng ký** (`/register`), nhập email và mật khẩu, nhập mã ở màn **Xác nhận email**. Xác nhận xong, web tự đăng nhập và mở màn Mục tiêu.
+2. Màn **Tài liệu**: bấm **Chọn file** và chọn [samples/hai-muc.md](samples/hai-muc.md) (hoặc bản `.pdf`, `.docx`, `.pptx`, `.png` cùng tên). Chờ nhãn **Hoàn tất**, rồi mở tài liệu để đọc từng đoạn kèm vị trí. Thử [samples/trang-quet.pdf](samples/trang-quet.pdf) để xem nhãn **Lỗi** và cách xử lý.
+3. Mở một đoạn giải thích khái niệm và bấm **Trích khái niệm**. Bước này cần khóa OpenAI (xem [OpenAI](#openai)) và mỗi đoạn tốn một lượt gọi model có tính phí; chưa có khóa thì màn này báo thiếu khóa.
+4. Màn **Mục tiêu** → **Tạo mục tiêu**: tiêu đề, chủ đề cần đạt (tên khái niệm đã trích, ví dụ `Logarit`), ngày học, số giờ mỗi tuần và deadline. Bỏ chọn **Tự tìm tài liệu trên web cho mục tiêu này** nếu không muốn gọi thêm model.
+5. Màn **Lịch học**: chọn mục tiêu, bấm **Dựng lộ trình**, rồi **Xếp lịch**. Phần tài liệu còn thiếu và bản đồ kiến thức nằm ở màn **Tài liệu**, mục **Tài liệu theo mục tiêu**.
+6. Bấm **Vào học** ở một bước, rồi **Tạo mẹo và quiz** (hai lượt gọi model). Trả lời quiz; chọn sai để xem mẹo phân biệt, lượt ôn mới và lý do đổi lộ trình.
+7. Màn **Tiến độ**: mức nắm vững ước tính, lượt ôn sắp tới và lịch sử đổi lộ trình, lấy từ các lần trả lời đã lưu.
+
+Các màn web chưa được kiểm tra với OpenAI thật; ảnh ở [Xem nhanh](#xem-nhanh) dùng máy chủ OpenAI giả.
 
 ### Gửi email xác nhận
 
