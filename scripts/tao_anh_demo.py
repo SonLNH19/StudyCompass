@@ -53,7 +53,30 @@ GIF_SIZE = (960, 600)
 FRAME_MS = 2500
 
 
-def crop(image, top, bottom, name):
+REMINDER_FILL = (253, 243, 220)  # nền của lời nhắc "Bạn còn buổi học chưa hoàn thành"
+REMINDER_MARGIN = 20  # mb-5 dưới lời nhắc (web/components/study-reminder.tsx)
+
+
+def reminder_height(image):
+    """Chiều cao lời nhắc đầu trang, 0 khi không có.
+
+    Lời nhắc chỉ hiện khi ngày chạy bài thử có buổi học chưa xong, nên cùng một màn có thể dài
+    thêm một khoảng tùy ngày chạy. Vùng cắt tính theo bố cục không có lời nhắc rồi dời xuống.
+    """
+    rgb = image.convert("RGB")
+    rows = [y for y in range(60, min(400, rgb.height))
+            if all(abs(a - b) <= 6 for a, b in zip(rgb.getpixel((rgb.width // 2, y)), REMINDER_FILL))]
+    return rows[-1] - rows[0] + 3 + REMINDER_MARGIN if rows else 0  # nền + hai đường viền + lề
+
+
+def crop(image, top, bottom, name, fixed=False):
+    shift = reminder_height(image)
+    # Vùng ở dưới lời nhắc thì dời qua nó. Vùng bắt đầu từ đỉnh trang giữ cả lời nhắc và dài thêm
+    # tương ứng, trừ khung GIF (fixed) phải giữ đúng chiều cao.
+    if top > 0:
+        top, bottom = top + shift, bottom + shift
+    elif not fixed:
+        bottom += shift
     width, height = image.size
     if width != 1280 or bottom > height:
         sys.exit(f"{name}: ảnh {width}x{height}, không cắt được vùng {top}–{bottom} ở bề rộng 1280. "
@@ -89,7 +112,7 @@ def main():
         print(f"ghi {out / filename}")
 
     frames = [
-        reduce(crop(images[key], top, top + FRAME_HEIGHT, key).resize(GIF_SIZE, Image.Resampling.LANCZOS))
+        reduce(crop(images[key], top, top + FRAME_HEIGHT, key, fixed=True).resize(GIF_SIZE, Image.Resampling.LANCZOS))
         for key, top in FRAMES
     ]
     gif = out / "vong-hoc.gif"
