@@ -34,7 +34,7 @@ Một vòng học: tải tài liệu và xem trạng thái đọc → bản đ�
   </tr>
 </table>
 
-Ảnh do bài thử trình duyệt `tests/acceptance_web.py` chụp ngày 6/12/2026, trên tài khoản thử và tài liệu thử. Khái niệm, mẹo và quiz trong ảnh là câu trả lời viết sẵn của máy chủ OpenAI giả (`tests/fake_openai/server.py`, nội dung ở `web/e2e/lesson-fixture.ts`), không phải đầu ra của model thật. Các con số trong ảnh (độ tin cậy cạnh, mức nắm vững 15,4%, thời lượng) do hệ thống tính từ dữ liệu thử đó, không phải số liệu sản phẩm. GIF ghép 7 ảnh chụp, mỗi ảnh 2,5 giây, không phải video quay màn hình. Tạo lại sau khi chạy bài thử trình duyệt: `pip install pillow`, rồi `python scripts/tao_anh_demo.py`.
+Ảnh do bài thử trình duyệt `tests/acceptance_web.py` chụp ngày 8/12/2026 (lần chạy đạt toàn bộ 59 bài trình duyệt), trên tài khoản thử và tài liệu thử. Ảnh tiến độ có lời nhắc đầu trang vì hôm chạy thử có buổi học chưa xong. Khái niệm, mẹo và quiz trong ảnh là câu trả lời viết sẵn của máy chủ OpenAI giả (`tests/fake_openai/server.py`, nội dung ở `web/e2e/lesson-fixture.ts`), không phải đầu ra của model thật. Các con số trong ảnh (độ tin cậy cạnh, mức nắm vững 15,4%, thời lượng) do hệ thống tính từ dữ liệu thử đó, không phải số liệu sản phẩm. GIF ghép 7 ảnh chụp, mỗi ảnh 2,5 giây, không phải video quay màn hình. Tạo lại sau khi chạy bài thử trình duyệt: `pip install pillow`, rồi `python scripts/tao_anh_demo.py`.
 
 Kỹ thuật: web Next.js, API FastAPI, dữ liệu PostgreSQL, chạy bằng Docker Compose.
 
