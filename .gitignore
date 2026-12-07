@@ -5,3 +5,7 @@ __pycache__/
 StudyCompass.md
 IMPLEMENTATION.md
 AGENTS.md
+*.log
+
+.claude/
+HANDOFF.md

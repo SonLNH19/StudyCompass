@@ -1,87 +1,107 @@
 import json
 import logging
-import resource
-import subprocess
-import sys
+import os
+import socket
 import time
-from pathlib import Path
 
 import psycopg
 from psycopg.types.json import Jsonb
 
 from .db import act_as, pool
+from .reader_server import READ_TIMEOUT, SOCKET
+from .readers import MAX_OUTPUT_BYTES, ReadError
 
-READER = Path(__file__).parent / "read_markdown.py"
-READ_TIMEOUT = 30
+MAX_READER_CRASHES = 3
 
 log = logging.getLogger("worker")
 
 
-class ReadError(Exception):
-    pass
+class ReaderDown(Exception):
+    """Bộ đọc chưa sẵn sàng: lỗi của hệ thống, không phải của file."""
 
 
-def _limit_reader():
-    resource.setrlimit(resource.RLIMIT_AS, (512 * 1024 * 1024,) * 2)
-    resource.setrlimit(resource.RLIMIT_CPU, (READ_TIMEOUT,) * 2)
-    resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
+class ReaderCrashed(Exception):
+    """Bộ đọc chết khi đang đọc: có thể do file."""
 
 
-def read_isolated(content: bytes) -> list[dict]:
-    """Đọc file trong tiến trình riêng: không nhận biến môi trường, giới hạn RAM, CPU và ghi đĩa."""
-    try:
-        result = subprocess.run(
-            [sys.executable, "-I", READER],
-            input=content,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            env={},
-            timeout=READ_TIMEOUT,
-            preexec_fn=_limit_reader,
+def read_isolated(filename: str, content: bytes) -> dict:
+    extension = os.path.splitext(filename)[1].lower()
+    with socket.socket(socket.AF_UNIX) as s:
+        try:
+            s.connect(SOCKET)
+        except OSError as e:
+            raise ReaderDown from e
+        s.settimeout(READ_TIMEOUT + 30)
+        try:
+            s.sendall(extension.encode() + b"\n" + content)
+            s.shutdown(socket.SHUT_WR)
+            output = bytearray()
+            while len(output) <= MAX_OUTPUT_BYTES and (part := s.recv(65536)):
+                output += part
+        except OSError as e:
+            raise ReaderCrashed from e
+    if not output or len(output) > MAX_OUTPUT_BYTES:
+        raise ReaderCrashed
+    result = json.loads(output)
+    if "error" in result:
+        raise ReadError(result["error"])
+    return result
+
+
+def save_chunks(conn, source_id, owner_id, chunks):
+    """Đọc lại cùng file không đổi định danh đoạn: lộ trình, mẹo và quiz trỏ tới định danh đó."""
+    texts = [c["text"] for c in chunks]
+    conn.execute(
+        "DELETE FROM chunks c WHERE source_id = %s AND NOT EXISTS ("
+        " SELECT 1 FROM unnest(%s::text[]) WITH ORDINALITY AS n (text, position)"
+        " WHERE n.position = c.position AND n.text = c.text)",
+        [source_id, texts],
+    )
+    with conn.cursor() as cur:
+        cur.executemany(
+            "INSERT INTO chunks (source_id, owner_id, position, text, location) VALUES (%s, %s, %s, %s, %s)"
+            " ON CONFLICT (source_id, position) DO UPDATE SET location = EXCLUDED.location",
+            [(source_id, owner_id, i, c["text"], Jsonb(c["location"])) for i, c in enumerate(chunks, 1)],
         )
-    except subprocess.TimeoutExpired:
-        raise ReadError("Đọc file quá lâu. Hãy chia nhỏ file rồi tải lên lại.")
-    if result.returncode:
-        raise ReadError("Không đọc được file. Hãy kiểm tra hoặc chia nhỏ file rồi tải lên lại.")
-    output = json.loads(result.stdout)
-    if "error" in output:
-        raise ReadError(output["error"])
-    return output["chunks"]
 
 
 def run_one() -> bool:
     # Cả tác vụ nằm trong một transaction: worker chết giữa chừng thì tác vụ tự trở lại hàng đợi.
     with pool.connection() as conn:
         job = conn.execute(
-            "SELECT source_id, owner_id FROM jobs ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED"
+            "SELECT source_id, owner_id, attempts FROM jobs ORDER BY attempts, created_at"
+            " LIMIT 1 FOR UPDATE SKIP LOCKED"
         ).fetchone()
         if not job:
             return False
         source_id, owner_id = job["source_id"], job["owner_id"]
         act_as(conn, owner_id)
+        status, error, warning = "error", None, None
         try:
-            content = conn.execute(
-                "SELECT content FROM sources WHERE id = %s", [source_id]
-            ).fetchone()["content"]
-            chunks = read_isolated(content)
-            with conn.transaction(), conn.cursor() as cur:
-                cur.executemany(
-                    "INSERT INTO chunks (source_id, owner_id, position, text, location)"
-                    " VALUES (%s, %s, %s, %s, %s)",
-                    [
-                        (source_id, owner_id, i, c["text"], Jsonb(c["location"]))
-                        for i, c in enumerate(chunks, 1)
-                    ],
-                )
-            status, error = "done", None
+            source = conn.execute(
+                "SELECT filename, content FROM sources WHERE id = %s", [source_id]
+            ).fetchone()
+            result = read_isolated(source["filename"], source["content"])
+            with conn.transaction():
+                save_chunks(conn, source_id, owner_id, result["chunks"])
+            status, warning = "done", " ".join(result["warnings"]) or None
         except ReadError as e:
-            status, error = "error", str(e)
-        except psycopg.OperationalError:
+            error = str(e)
+        except (psycopg.OperationalError, ReaderDown):
             raise
+        except ReaderCrashed:
+            log.exception("source %s", source_id)
+            if job["attempts"] + 1 < MAX_READER_CRASHES:
+                conn.execute("UPDATE jobs SET attempts = attempts + 1 WHERE source_id = %s", [source_id])
+                return True
+            error = "Bộ đọc dừng đột ngột khi đọc file. Hãy mở và lưu lại file rồi tải lên lại."
         except Exception:
             log.exception("source %s", source_id)
-            status, error = "error", "Lỗi hệ thống khi đọc file. Hãy tải lên lại."
-        conn.execute("UPDATE sources SET status = %s, error = %s WHERE id = %s", [status, error, source_id])
+            error = "Lỗi hệ thống khi đọc file. Hãy thử xử lý lại."
+        conn.execute(
+            "UPDATE sources SET status = %s, error = %s, warning = %s WHERE id = %s",
+            [status, error, warning, source_id],
+        )
         conn.execute("DELETE FROM jobs WHERE source_id = %s", [source_id])
         log.info("source %s: %s", source_id, status)
         return True
@@ -93,6 +113,9 @@ def main():
     while True:
         try:
             worked = run_one()
+        except ReaderDown:
+            log.warning("reader is down, will retry")
+            worked = False
         except Exception:
             # Ví dụ mất kết nối: tác vụ còn nguyên trong hàng đợi, thử lại sau.
             log.exception("job failed, will retry")

@@ -1,0 +1,6992 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "StudyCompass",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Register",
+        "operationId": "register_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/verify": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Verify",
+        "operationId": "verify_auth_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Verification"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "operationId": "login_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "operationId": "logout_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/sources": {
+      "get": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "List Sources",
+        "operationId": "list_sources_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Source"
+                  },
+                  "type": "array",
+                  "title": "Response List Sources Sources Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Upload",
+        "operationId": "upload_sources_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_sources_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Source"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "x-upload": {
+          "extensions": [
+            ".md",
+            ".markdown",
+            ".pdf",
+            ".docx",
+            ".pptx",
+            ".png",
+            ".jpg",
+            ".jpeg",
+            ".webp"
+          ],
+          "max_bytes": 20971520
+        }
+      }
+    },
+    "/sources/url": {
+      "post": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "From Url",
+        "description": "Tải một trang web hoặc PDF từ link người học dán, lưu thành nguồn rồi đọc như file tải lên.\nBộ tải kiểm tra địa chỉ ở mỗi lần chuyển hướng và giới hạn thời gian, dung lượng (app/fetcher.py).",
+        "operationId": "from_url_sources_url_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceUrl"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Source"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/sources/{source_id}": {
+      "get": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Get Source",
+        "operationId": "get_source_sources__source_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Source Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Source"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Delete Source",
+        "description": "Loại một nguồn: xóa file gốc, đoạn, kết quả phân tích, bài học và bước lộ trình dùng nó. Lộ trình có bước\nbị mất được báo là cũ để người học dựng lại.",
+        "operationId": "delete_source_sources__source_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Source Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sources/{source_id}/reprocess": {
+      "post": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Reprocess",
+        "operationId": "reprocess_sources__source_id__reprocess_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Source Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Source"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sources/{source_id}/file": {
+      "get": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Get File",
+        "operationId": "get_file_sources__source_id__file_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Source Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sources/{source_id}/chunks": {
+      "get": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Get Chunks",
+        "operationId": "get_chunks_sources__source_id__chunks_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Source Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceChunks"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chunks/{chunk_id}": {
+      "get": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Get Chunk",
+        "operationId": "get_chunk_chunks__chunk_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Chunk Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chunk"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chunks/{chunk_id}/analysis": {
+      "post": {
+        "tags": [
+          "concepts"
+        ],
+        "summary": "Request Analysis",
+        "description": "Yêu cầu trích khái niệm của một đoạn. Kết quả đã có cho cùng nội dung, model và lời nhắc được trả ngay, không gọi model.",
+        "operationId": "request_analysis_chunks__chunk_id__analysis_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Chunk Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analysis"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "concepts"
+        ],
+        "summary": "Get Analysis",
+        "description": "Lần phân tích gần nhất của đoạn: từng khái niệm kèm câu trích làm căn cứ và vị trí của câu trong đoạn.",
+        "operationId": "get_analysis_chunks__chunk_id__analysis_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Chunk Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analysis"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/concepts": {
+      "get": {
+        "tags": [
+          "concepts"
+        ],
+        "summary": "Get Concepts",
+        "description": "Khái niệm đã gộp tên đồng nghĩa và cạnh tiên quyết A → B (A học trước B) kèm độ tin cậy, từ các đoạn đã phân tích.",
+        "operationId": "get_concepts_concepts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/llm/usage": {
+      "get": {
+        "tags": [
+          "concepts"
+        ],
+        "summary": "Get Usage",
+        "description": "Token đã dùng theo từng lượt gọi model, lấy từ usage do OpenAI trả về.",
+        "operationId": "get_usage_llm_usage_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/goals": {
+      "get": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "List Goals",
+        "operationId": "list_goals_goals_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Goal"
+                  },
+                  "type": "array",
+                  "title": "Response List Goals Goals Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Create Goal",
+        "description": "research: true thì bắt đầu tự research ngay; không gọi được model thì không tạo mục tiêu (503 hoặc 429).",
+        "operationId": "create_goal_goals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Goal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/goals/{goal_id}": {
+      "get": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Get Goal",
+        "operationId": "get_goal_goals__goal_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Goal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Update Goal",
+        "operationId": "update_goal_goals__goal_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goal_id}/path": {
+      "post": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Create Path",
+        "description": "Dựng lộ trình cho mục tiêu từ các đoạn đã phân tích. Không gọi model. Nếu đã có lịch, lịch chuyển sang\nlộ trình mới và các buổi sắp tới được xếp lại.",
+        "operationId": "create_path_goals__goal_id__path_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningPath"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Get Path",
+        "operationId": "get_path_goals__goal_id__path_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningPath"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goal_id}/schedule": {
+      "post": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Create Schedule",
+        "description": "Xếp toàn bộ lộ trình mới nhất vào các ngày học. Tạo lại thì xóa lịch cũ, kể cả buổi đã đánh dấu lỡ.",
+        "operationId": "create_schedule_goals__goal_id__schedule_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Get Schedule",
+        "operationId": "get_schedule_goals__goal_id__schedule_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{session_id}/missed": {
+      "get": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Missed Options",
+        "description": "Nếu lỡ buổi này thì xếp lại được bằng những cách nào. Chỉ tính, không đổi gì.",
+        "operationId": "missed_options_sessions__session_id__missed_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissedOptions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Mark Missed",
+        "description": "Đánh dấu lỡ một buổi và xếp lại các buổi còn lại theo cách người học chọn.",
+        "operationId": "mark_missed_sessions__session_id__missed_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MissedIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goal_id}/schedule/adjust": {
+      "post": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Adjust Schedule",
+        "description": "Áp dụng một cách điều chỉnh do GET /goals/{goal_id}/schedule đề xuất, rồi xếp lại lịch.",
+        "operationId": "adjust_schedule_goals__goal_id__schedule_adjust_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/topic-suggestions": {
+      "post": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Suggest Topics",
+        "description": "Gợi ý chủ đề cho mục tiêu. Khái niệm đã trích có ngay; khi khớp ít, xếp một lượt hỏi model (tính vào giới hạn\nlượt gọi) cho analyzer và trả id để đọc lại bằng GET.",
+        "operationId": "suggest_topics_topic_suggestions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopicsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicSuggestions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/topic-suggestions/{suggestion_id}": {
+      "get": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Get Topic Suggestions",
+        "operationId": "get_topic_suggestions_topic_suggestions__suggestion_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "suggestion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Suggestion Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicSuggestions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goal_id}/steps/{position}/lesson": {
+      "get": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Get Lesson",
+        "description": "Trang học của một bước. Chỉ đọc nội dung đã lưu, không gọi model.",
+        "operationId": "get_lesson_goals__goal_id__steps__position__lesson_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          },
+          {
+            "name": "position",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Position"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Request Lesson",
+        "description": "Tạo mẹo và quiz cho nguồn đang học của bước (2 lượt gọi model: sinh, kiểm chứng). Đã có thì trả ngay, không gọi.",
+        "operationId": "request_lesson_goals__goal_id__steps__position__lesson_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          },
+          {
+            "name": "position",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Position"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goal_id}/steps/{position}/not-understood": {
+      "post": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Not Understood",
+        "description": "Chưa hiểu: hiện cách giải thích khác của nguồn đang học; đã xem rồi thì chuyển sang nguồn dự phòng.",
+        "operationId": "not_understood_goals__goal_id__steps__position__not_understood_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          },
+          {
+            "name": "position",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Position"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tips/{tip_id}/feedback": {
+      "post": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Tip Feedback",
+        "operationId": "tip_feedback_tips__tip_id__feedback_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tip_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tip Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TipFeedbackIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goal_id}/steps/{position}/attempts": {
+      "post": {
+        "tags": [
+          "progress"
+        ],
+        "summary": "Record Attempt",
+        "description": "Ghi một lần trả lời, cập nhật mức nắm vững, quyết định bước tiếp, điều chỉnh lộ trình và lịch nếu cần.\n\nGửi lại cùng client_attempt_id: 200, trả đúng kết quả đã ghi, không tính thêm lần nào.",
+        "operationId": "record_attempt_goals__goal_id__steps__position__attempts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          },
+          {
+            "name": "position",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Position"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attempt"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goal_id}/attempts": {
+      "get": {
+        "tags": [
+          "progress"
+        ],
+        "summary": "List Attempts",
+        "operationId": "list_attempts_goals__goal_id__attempts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goal_id}/reviews/{review_id}/done": {
+      "post": {
+        "tags": [
+          "progress"
+        ],
+        "summary": "Complete Review",
+        "description": "Người học xác nhận đã ôn xong: bỏ lượt ôn khỏi phần việc còn lại và tính lại lịch.",
+        "operationId": "complete_review_goals__goal_id__reviews__review_id__done_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          },
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Progress"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goal_id}/progress": {
+      "get": {
+        "tags": [
+          "progress"
+        ],
+        "summary": "Get Progress",
+        "description": "Dashboard của một mục tiêu, chỉ đọc dữ liệu đã lưu.",
+        "operationId": "get_progress_goals__goal_id__progress_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Progress"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard": {
+      "get": {
+        "tags": [
+          "progress"
+        ],
+        "summary": "Dashboard",
+        "description": "Tổng quan mọi mục tiêu của người học, chỉ đọc dữ liệu đã lưu.",
+        "operationId": "dashboard_dashboard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/goals/{goal_id}/assessments/{slot}": {
+      "get": {
+        "tags": [
+          "assessments"
+        ],
+        "summary": "Get Assessment",
+        "operationId": "get_assessment_goals__goal_id__assessments__slot__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          },
+          {
+            "name": "slot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slot"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assessment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "assessments"
+        ],
+        "summary": "Submit Assessment",
+        "operationId": "submit_assessment_goals__goal_id__assessments__slot__post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          },
+          {
+            "name": "slot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slot"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessmentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goal_id}/research": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Get Research",
+        "description": "Trạng thái lượt research: trang đã lưu thành nguồn, trang bị bỏ kèm lý do, số đoạn đã trích khái niệm.",
+        "operationId": "get_research_goals__goal_id__research_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Research"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Start Research",
+        "description": "Tìm trang web cho mục tiêu, lưu thành nguồn, trích khái niệm ở các đoạn nhắc tới chủ đề rồi dựng lại lộ trình.\nGọi model một lần để tìm và tối đa MAX_ANALYSES lần để trích khái niệm. Đang chạy thì trả trạng thái hiện tại.",
+        "operationId": "start_research_goals__goal_id__research_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Research"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/data": {
+      "delete": {
+        "tags": [
+          "privacy"
+        ],
+        "summary": "Delete My Data",
+        "description": "Xóa file gốc (cả trang tự research tải về), đoạn, tác vụ chờ, kết quả và cache của model, lượt gọi model, mục tiêu, lộ trình, lịch,\nbài học, mẹo, quiz, đánh giá mẹo, lần trả lời và mức nắm vững của người học. Giữ tài khoản và phiên đăng nhập.\n\nTác vụ nền đang chạy được chờ cho xong rồi mới xóa, và bị khóa để không bắt đầu lại: kết quả của nó cũng bị xóa.\nChưa có dữ liệu vector (pgvector chưa dùng) nên không có gì để xóa ở đó.",
+        "operationId": "delete_my_data_me_data_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Account": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email"
+        ],
+        "title": "Account"
+      },
+      "AdjustIn": {
+        "properties": {
+          "option": {
+            "type": "string",
+            "enum": [
+              "scope",
+              "hours",
+              "deadline"
+            ],
+            "title": "Option"
+          }
+        },
+        "type": "object",
+        "required": [
+          "option"
+        ],
+        "title": "AdjustIn"
+      },
+      "Adjustment": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "concept_name": {
+            "type": "string",
+            "title": "Concept Name"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "concept_name",
+          "minutes",
+          "reason"
+        ],
+        "title": "Adjustment"
+      },
+      "Analysis": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "chunk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chunk Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "done",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Requested At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "call_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call Id"
+          },
+          "chunk": {
+            "$ref": "#/components/schemas/Chunk"
+          },
+          "concepts": {
+            "items": {
+              "$ref": "#/components/schemas/Concept"
+            },
+            "type": "array",
+            "title": "Concepts"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/Rejected"
+            },
+            "type": "array",
+            "title": "Rejected"
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Usage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "chunk_id",
+          "status",
+          "error",
+          "model",
+          "prompt_version",
+          "requested_at",
+          "finished_at",
+          "call_id",
+          "chunk",
+          "concepts",
+          "rejected",
+          "usage"
+        ],
+        "title": "Analysis"
+      },
+      "AnalysisCount": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "queued": {
+            "type": "integer",
+            "title": "Queued"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "error": {
+            "type": "integer",
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "queued",
+          "done",
+          "error"
+        ],
+        "title": "AnalysisCount"
+      },
+      "AnswerIn": {
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Question Id"
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100,
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice",
+            "description": "Vị trí lựa chọn (từ 0), cho câu trắc nghiệm"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^[^\\x00]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer",
+            "description": "Cụm chữ điền (câu điền chỗ trống) hoặc câu trả lời (tự luận ngắn)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_id"
+        ],
+        "title": "AnswerIn"
+      },
+      "Assessment": {
+        "properties": {
+          "path_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Path Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "blocked",
+              "preparing",
+              "ready",
+              "completed"
+            ],
+            "title": "Status"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "next_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Day"
+          },
+          "preparation": {
+            "items": {
+              "$ref": "#/components/schemas/Preparation"
+            },
+            "type": "array",
+            "title": "Preparation"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/AssessmentQuestion"
+            },
+            "type": "array",
+            "title": "Questions"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "path_id",
+          "status",
+          "message",
+          "next_day",
+          "preparation",
+          "questions",
+          "result"
+        ],
+        "title": "Assessment"
+      },
+      "AssessmentIn": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "path_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Path Id"
+          },
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerIn"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Answers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "path_id",
+          "answers"
+        ],
+        "title": "AssessmentIn"
+      },
+      "AssessmentMark": {
+        "properties": {
+          "question": {
+            "$ref": "#/components/schemas/AssessmentQuestion"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/AnswerIn"
+          },
+          "result": {
+            "$ref": "#/components/schemas/AttemptResult"
+          },
+          "chunk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chunk Id"
+          },
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "review_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Review Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answer",
+          "result",
+          "chunk_id",
+          "source_id",
+          "review_reasons"
+        ],
+        "title": "AssessmentMark"
+      },
+      "AssessmentQuestion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "multiple_choice",
+              "fill_blank",
+              "short_answer"
+            ],
+            "title": "Kind"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          },
+          "step": {
+            "type": "integer",
+            "title": "Step"
+          },
+          "concept_name": {
+            "type": "string",
+            "title": "Concept Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "position",
+          "kind",
+          "question",
+          "options",
+          "points",
+          "step",
+          "concept_name"
+        ],
+        "title": "AssessmentQuestion"
+      },
+      "AssessmentResult": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "score_percent": {
+            "type": "number",
+            "title": "Score Percent"
+          },
+          "correct": {
+            "type": "integer",
+            "title": "Correct"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/AssessmentMark"
+            },
+            "type": "array",
+            "title": "Marks"
+          },
+          "schedule_recomputed": {
+            "type": "boolean",
+            "title": "Schedule Recomputed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "score_percent",
+          "correct",
+          "marks",
+          "schedule_recomputed"
+        ],
+        "title": "AssessmentResult"
+      },
+      "Attempt": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "client_attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Client Attempt Id"
+          },
+          "duplicate": {
+            "type": "boolean",
+            "title": "Duplicate"
+          },
+          "goal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Goal Id"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "question_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Question Id"
+          },
+          "concept": {
+            "$ref": "#/components/schemas/AttemptConcept"
+          },
+          "result": {
+            "$ref": "#/components/schemas/AttemptResult"
+          },
+          "mastery": {
+            "$ref": "#/components/schemas/AttemptMastery"
+          },
+          "observed": {
+            "$ref": "#/components/schemas/AttemptObserved"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "next_action": {
+            "$ref": "#/components/schemas/NextAction"
+          },
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            },
+            "type": "array",
+            "title": "Adjustments"
+          },
+          "schedule_recomputed": {
+            "type": "boolean",
+            "title": "Schedule Recomputed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "client_attempt_id",
+          "duplicate",
+          "goal_id",
+          "position",
+          "question_id",
+          "concept",
+          "result",
+          "mastery",
+          "observed",
+          "decision",
+          "next_action",
+          "adjustments",
+          "schedule_recomputed"
+        ],
+        "title": "Attempt"
+      },
+      "AttemptConcept": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "AttemptConcept"
+      },
+      "AttemptIn": {
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Question Id"
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100,
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice",
+            "description": "Vị trí lựa chọn (từ 0), cho câu trắc nghiệm"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^[^\\x00]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer",
+            "description": "Cụm chữ điền (câu điền chỗ trống) hoặc câu trả lời (tự luận ngắn)"
+          },
+          "client_attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Client Attempt Id",
+            "description": "Khóa do ứng dụng tạo cho mỗi lần bấm Trả lời. Gửi lại cùng khóa chỉ được tính một lần."
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_id",
+          "client_attempt_id"
+        ],
+        "title": "AttemptIn"
+      },
+      "AttemptMastery": {
+        "properties": {
+          "estimated_before": {
+            "type": "number",
+            "title": "Estimated Before"
+          },
+          "estimated_after": {
+            "type": "number",
+            "title": "Estimated After"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "mastered": {
+            "type": "boolean",
+            "title": "Mastered"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimated_before",
+          "estimated_after",
+          "label",
+          "mastered",
+          "note"
+        ],
+        "title": "AttemptMastery"
+      },
+      "AttemptObserved": {
+        "properties": {
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "correct": {
+            "type": "integer",
+            "title": "Correct"
+          },
+          "accuracy_percent": {
+            "type": "number",
+            "title": "Accuracy Percent"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempts",
+          "correct",
+          "accuracy_percent",
+          "note"
+        ],
+        "title": "AttemptObserved"
+      },
+      "AttemptResult": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "multiple_choice",
+              "fill_blank",
+              "short_answer"
+            ],
+            "title": "Kind"
+          },
+          "correct": {
+            "type": "boolean",
+            "title": "Correct"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "correct_answer": {
+            "type": "string",
+            "title": "Correct Answer"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "explanation_verified": {
+            "type": "boolean",
+            "title": "Explanation Verified"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/Quote"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "misconception": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Misconception"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tip": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Tip"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "points_met": {
+            "items": {
+              "$ref": "#/components/schemas/GradedPoint"
+            },
+            "type": "array",
+            "title": "Points Met"
+          },
+          "points_missing": {
+            "items": {
+              "$ref": "#/components/schemas/GradedPoint"
+            },
+            "type": "array",
+            "title": "Points Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "correct",
+          "score",
+          "correct_answer",
+          "explanation",
+          "explanation_verified",
+          "quote",
+          "citation",
+          "misconception",
+          "tip",
+          "message"
+        ],
+        "title": "AttemptResult"
+      },
+      "Body_upload_sources_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_sources_post"
+      },
+      "Chunk": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source_id",
+          "filename",
+          "position",
+          "text",
+          "location",
+          "citation"
+        ],
+        "title": "Chunk"
+      },
+      "Completion": {
+        "properties": {
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "completed_steps": {
+            "type": "integer",
+            "title": "Completed Steps"
+          },
+          "total_steps": {
+            "type": "integer",
+            "title": "Total Steps"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "percent",
+          "completed_steps",
+          "total_steps",
+          "text"
+        ],
+        "title": "Completion"
+      },
+      "Concept": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aliases"
+          },
+          "dropped_aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dropped Aliases"
+          },
+          "defined_here": {
+            "type": "boolean",
+            "title": "Defined Here"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/Quote"
+          },
+          "prerequisites": {
+            "items": {
+              "$ref": "#/components/schemas/Prerequisite"
+            },
+            "type": "array",
+            "title": "Prerequisites"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "aliases",
+          "defined_here",
+          "quote",
+          "prerequisites"
+        ],
+        "title": "Concept"
+      },
+      "ConceptEvidence": {
+        "properties": {
+          "chunk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chunk Id"
+          },
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "defined_here": {
+            "type": "boolean",
+            "title": "Defined Here"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/Quote"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chunk_id",
+          "source_id",
+          "filename",
+          "location",
+          "rank",
+          "defined_here",
+          "quote",
+          "citation"
+        ],
+        "title": "ConceptEvidence"
+      },
+      "Credentials": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^@\\s\\x00]+@[^@\\s\\x00]+$",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "Credentials"
+      },
+      "Dashboard": {
+        "properties": {
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/GoalSummary"
+            },
+            "type": "array",
+            "title": "Goals"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "definitions": {
+            "$ref": "#/components/schemas/Definitions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goals",
+          "message",
+          "definitions"
+        ],
+        "title": "Dashboard"
+      },
+      "DeadlineCheck": {
+        "properties": {
+          "feasible": {
+            "type": "boolean",
+            "title": "Feasible"
+          },
+          "shortfall_minutes": {
+            "type": "integer",
+            "title": "Shortfall Minutes"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "options": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ScopeOption"
+                },
+                {
+                  "$ref": "#/components/schemas/HoursOption"
+                },
+                {
+                  "$ref": "#/components/schemas/DeadlineOption"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "option",
+                "mapping": {
+                  "deadline": "#/components/schemas/DeadlineOption",
+                  "hours": "#/components/schemas/HoursOption",
+                  "scope": "#/components/schemas/ScopeOption"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Options"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feasible",
+          "shortfall_minutes",
+          "message",
+          "options"
+        ],
+        "title": "DeadlineCheck"
+      },
+      "DeadlineOption": {
+        "properties": {
+          "option": {
+            "type": "string",
+            "const": "deadline",
+            "title": "Option"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "title": "Deadline"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "option",
+          "label",
+          "deadline",
+          "message"
+        ],
+        "title": "DeadlineOption"
+      },
+      "DeadlineSummary": {
+        "properties": {
+          "feasible": {
+            "type": "boolean",
+            "title": "Feasible"
+          },
+          "shortfall_minutes": {
+            "type": "integer",
+            "title": "Shortfall Minutes"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feasible",
+          "shortfall_minutes",
+          "message"
+        ],
+        "title": "DeadlineSummary"
+      },
+      "Decision": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Id"
+          },
+          "switched_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SwitchedSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "message"
+        ],
+        "title": "Decision"
+      },
+      "Definitions": {
+        "properties": {
+          "completion": {
+            "type": "string",
+            "title": "Completion"
+          },
+          "estimated_mastery": {
+            "type": "string",
+            "title": "Estimated Mastery"
+          },
+          "observed_score": {
+            "type": "string",
+            "title": "Observed Score"
+          },
+          "sessions": {
+            "type": "string",
+            "title": "Sessions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "completion",
+          "estimated_mastery",
+          "observed_score",
+          "sessions"
+        ],
+        "title": "Definitions"
+      },
+      "EstimatedMastery": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "EstimatedMastery"
+      },
+      "Evidence": {
+        "properties": {
+          "chunk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chunk Id"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/Quote"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chunk_id",
+          "quote",
+          "citation"
+        ],
+        "title": "Evidence",
+        "description": "Căn cứ của một cạnh hoặc một phần còn thiếu. citation là null khi đoạn không còn trong đồ thị."
+      },
+      "ExtraOption": {
+        "properties": {
+          "option": {
+            "type": "string",
+            "const": "extra",
+            "title": "Option"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/MakeupDay"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "option",
+          "days"
+        ],
+        "title": "ExtraOption"
+      },
+      "FormulaCheck": {
+        "properties": {
+          "expression": {
+            "type": "string",
+            "title": "Expression"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "expression",
+          "value"
+        ],
+        "title": "FormulaCheck"
+      },
+      "FormulaExample": {
+        "properties": {
+          "formula": {
+            "type": "string",
+            "title": "Formula"
+          },
+          "example": {
+            "type": "string",
+            "title": "Example"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/Quote"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/FormulaCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "formula",
+          "example",
+          "quote",
+          "checks"
+        ],
+        "title": "FormulaExample",
+        "description": "Ví dụ thay số cho một công thức trong đoạn: công thức có nguyên văn trong câu trích, phép tính đã được\nmáy chủ tính lại và model kiểm chứng."
+      },
+      "FoundSource": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "done",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_id",
+          "url",
+          "title",
+          "topic",
+          "status",
+          "filename"
+        ],
+        "title": "FoundSource"
+      },
+      "Goal": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Topics"
+          },
+          "study_days": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Study Days"
+          },
+          "minutes_per_week": {
+            "type": "integer",
+            "title": "Minutes Per Week"
+          },
+          "hours_per_week": {
+            "type": "number",
+            "title": "Hours Per Week"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "title": "Deadline"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "topics",
+          "study_days",
+          "minutes_per_week",
+          "hours_per_week",
+          "deadline",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "Goal"
+      },
+      "GoalIn": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Title",
+            "description": "Mục tiêu bằng lời của người học"
+          },
+          "topics": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[^\\x00]*$"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Topics",
+            "description": "Các khái niệm hoặc chủ đề cần đạt"
+          },
+          "study_days": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Study Days",
+            "description": "1 = thứ Hai … 7 = Chủ Nhật"
+          },
+          "hours_per_week": {
+            "type": "number",
+            "maximum": 168,
+            "minimum": 0.016666666666666666,
+            "title": "Hours Per Week"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "title": "Deadline"
+          },
+          "research": {
+            "type": "boolean",
+            "title": "Research",
+            "description": "Tự tìm tài liệu trên web cho mục tiêu (gọi model, tốn phí)",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "topics",
+          "study_days",
+          "hours_per_week",
+          "deadline"
+        ],
+        "title": "GoalIn"
+      },
+      "GoalPatch": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1,
+                "pattern": "^[^\\x00]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "topics": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "pattern": "^[^\\x00]*$"
+                },
+                "type": "array",
+                "maxItems": 30,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topics"
+          },
+          "study_days": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array",
+                "maxItems": 7,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Days"
+          },
+          "hours_per_week": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 168,
+                "minimum": 0.016666666666666666
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Per Week"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          }
+        },
+        "type": "object",
+        "title": "GoalPatch"
+      },
+      "GoalSummary": {
+        "properties": {
+          "goal": {
+            "$ref": "#/components/schemas/Goal"
+          },
+          "path_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path Id"
+          },
+          "completion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Completion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Observed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_action": {
+            "$ref": "#/components/schemas/NextAction"
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal",
+          "path_id",
+          "completion",
+          "observed",
+          "next_action",
+          "schedule"
+        ],
+        "title": "GoalSummary"
+      },
+      "GradedPoint": {
+        "properties": {
+          "point": {
+            "type": "string",
+            "title": "Point"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/Quote"
+          },
+          "chunk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chunk Id"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "open": {
+            "type": "string",
+            "title": "Open"
+          }
+        },
+        "type": "object",
+        "required": [
+          "point",
+          "quote",
+          "chunk_id",
+          "citation",
+          "open"
+        ],
+        "title": "GradedPoint"
+      },
+      "GraphConcept": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aliases"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/ConceptEvidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "aliases",
+          "rank",
+          "evidence"
+        ],
+        "title": "GraphConcept"
+      },
+      "GraphEdge": {
+        "properties": {
+          "from": {
+            "type": "string",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "title": "To"
+          },
+          "from_name": {
+            "type": "string",
+            "title": "From Name"
+          },
+          "to_name": {
+            "type": "string",
+            "title": "To Name"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "signals": {
+            "$ref": "#/components/schemas/Signals"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "from_name",
+          "to_name",
+          "confidence",
+          "signals",
+          "evidence"
+        ],
+        "title": "GraphEdge"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HiddenTip": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "message"
+        ],
+        "title": "HiddenTip"
+      },
+      "Highlight": {
+        "properties": {
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "tip_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tip Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "text",
+          "label",
+          "tip_id"
+        ],
+        "title": "Highlight"
+      },
+      "Hint": {
+        "properties": {
+          "chunk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chunk Id"
+          },
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chunk_id",
+          "filename",
+          "location",
+          "citation"
+        ],
+        "title": "Hint"
+      },
+      "HoursOption": {
+        "properties": {
+          "option": {
+            "type": "string",
+            "const": "hours",
+            "title": "Option"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "minutes_per_week": {
+            "type": "integer",
+            "title": "Minutes Per Week"
+          },
+          "hours_per_week": {
+            "type": "number",
+            "title": "Hours Per Week"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "option",
+          "label",
+          "minutes_per_week",
+          "hours_per_week",
+          "message"
+        ],
+        "title": "HoursOption"
+      },
+      "KnowledgeGraph": {
+        "properties": {
+          "concepts": {
+            "items": {
+              "$ref": "#/components/schemas/GraphConcept"
+            },
+            "type": "array",
+            "title": "Concepts"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/GraphEdge"
+            },
+            "type": "array",
+            "title": "Edges"
+          },
+          "removed_edges": {
+            "items": {
+              "$ref": "#/components/schemas/RemovedEdge"
+            },
+            "type": "array",
+            "title": "Removed Edges"
+          },
+          "unresolved": {
+            "items": {
+              "$ref": "#/components/schemas/Unresolved"
+            },
+            "type": "array",
+            "title": "Unresolved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "concepts",
+          "edges",
+          "removed_edges",
+          "unresolved"
+        ],
+        "title": "KnowledgeGraph"
+      },
+      "LearningPath": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "goal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Goal Id"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Topics"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "estimate_note": {
+            "type": "string",
+            "title": "Estimate Note"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/Missing"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/KnowledgeGraph"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "goal_id",
+          "topics",
+          "created_at",
+          "stale",
+          "message",
+          "estimate_note",
+          "steps",
+          "missing",
+          "graph"
+        ],
+        "title": "LearningPath"
+      },
+      "LessonConcept": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aliases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "aliases"
+        ],
+        "title": "LessonConcept"
+      },
+      "LessonInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "done",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Requested At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "usage": {
+            "title": "Usage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "error",
+          "model",
+          "prompt_version",
+          "requested_at",
+          "finished_at",
+          "usage"
+        ],
+        "title": "LessonInfo"
+      },
+      "LessonSource": {
+        "properties": {
+          "chunk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chunk Id"
+          },
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "is_backup": {
+            "type": "boolean",
+            "title": "Is Backup"
+          },
+          "backup_sources_left": {
+            "type": "integer",
+            "title": "Backup Sources Left"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chunk_id",
+          "source_id",
+          "filename",
+          "location",
+          "citation",
+          "text",
+          "is_backup",
+          "backup_sources_left"
+        ],
+        "title": "LessonSource"
+      },
+      "LessonView": {
+        "properties": {
+          "goal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Goal Id"
+          },
+          "path_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Path Id"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "concept": {
+            "$ref": "#/components/schemas/LessonConcept"
+          },
+          "is_target": {
+            "type": "boolean",
+            "title": "Is Target"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LessonSource"
+          },
+          "lesson": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LessonInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opening_tip": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Tip"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alternative_tip": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Tip"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "practice": {
+            "items": {
+              "$ref": "#/components/schemas/Practice"
+            },
+            "type": "array",
+            "title": "Practice"
+          },
+          "highlights": {
+            "items": {
+              "$ref": "#/components/schemas/Highlight"
+            },
+            "type": "array",
+            "title": "Highlights"
+          },
+          "formula_examples": {
+            "items": {
+              "$ref": "#/components/schemas/FormulaExample"
+            },
+            "type": "array",
+            "title": "Formula Examples"
+          },
+          "distinctions": {
+            "items": {
+              "$ref": "#/components/schemas/Tip"
+            },
+            "type": "array",
+            "title": "Distinctions"
+          },
+          "quiz": {
+            "$ref": "#/components/schemas/Quiz"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/RejectedItem"
+            },
+            "type": "array",
+            "title": "Rejected"
+          },
+          "hidden_tips": {
+            "items": {
+              "$ref": "#/components/schemas/HiddenTip"
+            },
+            "type": "array",
+            "title": "Hidden Tips"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            },
+            "type": "array",
+            "title": "Reviews"
+          },
+          "not_understood": {
+            "$ref": "#/components/schemas/NotUnderstood"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal_id",
+          "path_id",
+          "position",
+          "concept",
+          "is_target",
+          "reason",
+          "source",
+          "lesson",
+          "opening_tip",
+          "alternative_tip",
+          "practice",
+          "highlights",
+          "formula_examples",
+          "distinctions",
+          "quiz",
+          "rejected",
+          "hidden_tips",
+          "reviews",
+          "not_understood"
+        ],
+        "title": "LessonView"
+      },
+      "Location": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "slide": {
+            "type": "integer",
+            "title": "Slide"
+          },
+          "notes": {
+            "type": "boolean",
+            "title": "Notes"
+          },
+          "heading_path": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Heading Path"
+          },
+          "paragraph": {
+            "type": "integer",
+            "title": "Paragraph"
+          },
+          "paragraph_end": {
+            "type": "integer",
+            "title": "Paragraph End"
+          },
+          "line_start": {
+            "type": "integer",
+            "title": "Line Start"
+          },
+          "line_end": {
+            "type": "integer",
+            "title": "Line End"
+          },
+          "box": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Box"
+          },
+          "ocr_confidence": {
+            "type": "integer",
+            "title": "Ocr Confidence"
+          }
+        },
+        "type": "object",
+        "title": "Location"
+      },
+      "LongerOption": {
+        "properties": {
+          "option": {
+            "type": "string",
+            "const": "longer",
+            "title": "Option"
+          },
+          "minutes_per_week": {
+            "type": "integer",
+            "title": "Minutes Per Week"
+          },
+          "minutes_per_study_day": {
+            "type": "integer",
+            "title": "Minutes Per Study Day"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "meets_deadline": {
+            "type": "boolean",
+            "title": "Meets Deadline"
+          }
+        },
+        "type": "object",
+        "required": [
+          "option",
+          "minutes_per_week",
+          "minutes_per_study_day",
+          "ends_on",
+          "meets_deadline"
+        ],
+        "title": "LongerOption"
+      },
+      "MakeupDay": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          },
+          "at_end": {
+            "type": "boolean",
+            "title": "At End"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "meets_deadline": {
+            "type": "boolean",
+            "title": "Meets Deadline"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "minutes",
+          "at_end",
+          "ends_on",
+          "meets_deadline"
+        ],
+        "title": "MakeupDay"
+      },
+      "Misconception": {
+        "properties": {
+          "option_index": {
+            "type": "integer",
+            "title": "Option Index"
+          },
+          "option": {
+            "type": "string",
+            "title": "Option"
+          },
+          "confused_with": {
+            "type": "string",
+            "title": "Confused With"
+          },
+          "why_wrong": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why Wrong"
+          }
+        },
+        "type": "object",
+        "required": [
+          "option_index",
+          "option",
+          "confused_with",
+          "why_wrong"
+        ],
+        "title": "Misconception"
+      },
+      "MissedIn": {
+        "properties": {
+          "option": {
+            "type": "string",
+            "enum": [
+              "longer",
+              "extra"
+            ],
+            "title": "Option",
+            "description": "longer: tăng thời gian các buổi còn lại; extra: thêm một buổi bù"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day",
+            "description": "Ngày của buổi bù, một trong các ngày GET đề xuất"
+          }
+        },
+        "type": "object",
+        "required": [
+          "option"
+        ],
+        "title": "MissedIn"
+      },
+      "MissedOptions": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "planned_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Planned End"
+          },
+          "minutes_per_week": {
+            "type": "integer",
+            "title": "Minutes Per Week"
+          },
+          "minutes_per_study_day": {
+            "type": "integer",
+            "title": "Minutes Per Study Day"
+          },
+          "remaining": {
+            "type": "integer",
+            "title": "Remaining"
+          },
+          "options": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/LongerOption"
+                },
+                {
+                  "$ref": "#/components/schemas/ExtraOption"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "option",
+                "mapping": {
+                  "extra": "#/components/schemas/ExtraOption",
+                  "longer": "#/components/schemas/LongerOption"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Options"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "planned_end",
+          "minutes_per_week",
+          "minutes_per_study_day",
+          "remaining",
+          "options"
+        ],
+        "title": "MissedOptions"
+      },
+      "Missing": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "topic",
+              "prerequisite"
+            ],
+            "title": "Kind"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "needed_by": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Needed By"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "unanalyzed_chunks": {
+            "items": {
+              "$ref": "#/components/schemas/Hint"
+            },
+            "type": "array",
+            "title": "Unanalyzed Chunks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "message"
+        ],
+        "title": "Missing"
+      },
+      "MnemonicPart": {
+        "properties": {
+          "cue": {
+            "type": "string",
+            "title": "Cue"
+          },
+          "term": {
+            "type": "string",
+            "title": "Term"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cue",
+          "term"
+        ],
+        "title": "MnemonicPart"
+      },
+      "NextAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "review",
+              "study",
+              "done",
+              "none",
+              "create_path"
+            ],
+            "title": "Action"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "review_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Review Id"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "position",
+          "message"
+        ],
+        "title": "NextAction"
+      },
+      "NotUnderstood": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "last_action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotUnderstoodAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "last_action"
+        ],
+        "title": "NotUnderstood"
+      },
+      "NotUnderstoodAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "alternative_tip",
+              "backup_source",
+              "generate_first",
+              "exhausted"
+            ],
+            "title": "Action"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "message"
+        ],
+        "title": "NotUnderstoodAction"
+      },
+      "Observed": {
+        "properties": {
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "correct": {
+            "type": "integer",
+            "title": "Correct"
+          },
+          "accuracy_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy Percent"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempts",
+          "correct",
+          "accuracy_percent",
+          "label"
+        ],
+        "title": "Observed"
+      },
+      "OtherConcept": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "chunk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chunk Id"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/Quote"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "chunk_id",
+          "quote"
+        ],
+        "title": "OtherConcept"
+      },
+      "PathVersion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "step_count": {
+            "type": "integer",
+            "title": "Step Count"
+          },
+          "added_topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Added Topics"
+          },
+          "removed_topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Removed Topics"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "step_count",
+          "added_topics",
+          "removed_topics",
+          "reason"
+        ],
+        "title": "PathVersion"
+      },
+      "PendingReview": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "review_tip",
+              "review_prerequisite",
+              "review_source",
+              "switch_source",
+              "need_source"
+            ],
+            "title": "Kind"
+          },
+          "concept_name": {
+            "type": "string",
+            "title": "Concept Name"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "concept_name",
+          "minutes",
+          "reason"
+        ],
+        "title": "PendingReview"
+      },
+      "Practice": {
+        "properties": {
+          "knowledge_type": {
+            "type": "string",
+            "title": "Knowledge Type"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Quote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "knowledge_type",
+          "label",
+          "method",
+          "why",
+          "quote"
+        ],
+        "title": "Practice"
+      },
+      "Preparation": {
+        "properties": {
+          "step": {
+            "type": "integer",
+            "title": "Step"
+          },
+          "concept_name": {
+            "type": "string",
+            "title": "Concept Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_generated",
+              "generating",
+              "error",
+              "insufficient"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step",
+          "concept_name",
+          "status"
+        ],
+        "title": "Preparation"
+      },
+      "Prerequisite": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/Quote"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "quote"
+        ],
+        "title": "Prerequisite"
+      },
+      "Progress": {
+        "properties": {
+          "goal": {
+            "$ref": "#/components/schemas/Goal"
+          },
+          "path_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path Id"
+          },
+          "completion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Completion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Observed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_action": {
+            "$ref": "#/components/schemas/NextAction"
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "definitions": {
+            "$ref": "#/components/schemas/Definitions"
+          },
+          "path_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path Message"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/ProgressStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "upcoming_reviews": {
+            "items": {
+              "$ref": "#/components/schemas/UpcomingReview"
+            },
+            "type": "array",
+            "title": "Upcoming Reviews"
+          },
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/ProgressAdjustment"
+            },
+            "type": "array",
+            "title": "Adjustments"
+          },
+          "path_versions": {
+            "items": {
+              "$ref": "#/components/schemas/PathVersion"
+            },
+            "type": "array",
+            "title": "Path Versions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal",
+          "path_id",
+          "completion",
+          "observed",
+          "next_action",
+          "schedule",
+          "definitions",
+          "path_message",
+          "steps",
+          "upcoming_reviews",
+          "adjustments",
+          "path_versions"
+        ],
+        "title": "Progress"
+      },
+      "ProgressAdjustment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "review_tip",
+              "review_prerequisite",
+              "review_source",
+              "switch_source",
+              "need_source"
+            ],
+            "title": "Kind"
+          },
+          "concept_name": {
+            "type": "string",
+            "title": "Concept Name"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "done",
+              "info"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "done_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Attempt Id"
+          },
+          "in_current_path": {
+            "type": "boolean",
+            "title": "In Current Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "concept_name",
+          "minutes",
+          "reason",
+          "position",
+          "status",
+          "created_at",
+          "done_at",
+          "attempt_id",
+          "in_current_path"
+        ],
+        "title": "ProgressAdjustment"
+      },
+      "ProgressStep": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "concept": {
+            "$ref": "#/components/schemas/AttemptConcept"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Chưa làm bài",
+              "Đang học",
+              "Đã nắm"
+            ],
+            "title": "Status"
+          },
+          "estimated_mastery": {
+            "$ref": "#/components/schemas/EstimatedMastery"
+          },
+          "observed": {
+            "$ref": "#/components/schemas/StepObserved"
+          },
+          "pending_reviews": {
+            "items": {
+              "$ref": "#/components/schemas/PendingReview"
+            },
+            "type": "array",
+            "title": "Pending Reviews"
+          },
+          "estimated_minutes": {
+            "type": "integer",
+            "title": "Estimated Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "concept",
+          "status",
+          "estimated_mastery",
+          "observed",
+          "pending_reviews",
+          "estimated_minutes"
+        ],
+        "title": "ProgressStep"
+      },
+      "Question": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "multiple_choice",
+              "fill_blank",
+              "short_answer"
+            ],
+            "title": "Kind"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "position",
+          "kind",
+          "question",
+          "options",
+          "points"
+        ],
+        "title": "Question"
+      },
+      "Quiz": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_generated",
+              "generating",
+              "error",
+              "ready",
+              "insufficient"
+            ],
+            "title": "Status"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "message",
+          "questions"
+        ],
+        "title": "Quiz"
+      },
+      "Quote": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "start",
+          "end"
+        ],
+        "title": "Quote",
+        "description": "start, end đếm theo điểm mã Unicode trong text của đoạn."
+      },
+      "Rejected": {
+        "properties": {
+          "item": {
+            "title": "Item"
+          },
+          "concept": {
+            "type": "string",
+            "title": "Concept"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item",
+          "reason"
+        ],
+        "title": "Rejected"
+      },
+      "RejectedItem": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "summary",
+          "reason"
+        ],
+        "title": "RejectedItem"
+      },
+      "RejectedPage": {
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "reason"
+        ],
+        "title": "RejectedPage"
+      },
+      "RemovedEdge": {
+        "properties": {
+          "from": {
+            "type": "string",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "title": "To"
+          },
+          "from_name": {
+            "type": "string",
+            "title": "From Name"
+          },
+          "to_name": {
+            "type": "string",
+            "title": "To Name"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "signals": {
+            "$ref": "#/components/schemas/Signals"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "from_name",
+          "to_name",
+          "confidence",
+          "signals",
+          "evidence",
+          "reason"
+        ],
+        "title": "RemovedEdge"
+      },
+      "Research": {
+        "properties": {
+          "goal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Goal Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "searching",
+              "reading",
+              "analyzing",
+              "done",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/FoundSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/RejectedPage"
+            },
+            "type": "array",
+            "title": "Rejected"
+          },
+          "analyses": {
+            "$ref": "#/components/schemas/AnalysisCount"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "max_sources": {
+            "type": "integer",
+            "title": "Max Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal_id",
+          "status",
+          "error",
+          "message",
+          "sources",
+          "rejected",
+          "analyses",
+          "started_at",
+          "finished_at",
+          "max_sources"
+        ],
+        "title": "Research"
+      },
+      "Review": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "review_tip",
+              "review_prerequisite",
+              "review_source",
+              "switch_source",
+              "need_source"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "info"
+            ],
+            "title": "Status"
+          },
+          "concept_name": {
+            "type": "string",
+            "title": "Concept Name"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tip": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Tip"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "concept_name",
+          "minutes",
+          "reason",
+          "source",
+          "tip"
+        ],
+        "title": "Review"
+      },
+      "ReviewSource": {
+        "properties": {
+          "chunk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chunk Id"
+          },
+          "source_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Source Id"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chunk_id",
+          "source_id",
+          "citation"
+        ],
+        "title": "ReviewSource"
+      },
+      "Schedule": {
+        "properties": {
+          "goal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Goal Id"
+          },
+          "path_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Path Id"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "title": "Deadline"
+          },
+          "study_days": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Study Days"
+          },
+          "minutes_per_week": {
+            "type": "integer",
+            "title": "Minutes Per Week"
+          },
+          "minutes_per_study_day": {
+            "type": "integer",
+            "title": "Minutes Per Study Day"
+          },
+          "estimate_note": {
+            "type": "string",
+            "title": "Estimate Note"
+          },
+          "total_planned_minutes": {
+            "type": "integer",
+            "title": "Total Planned Minutes"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/WeekTotal"
+            },
+            "type": "array",
+            "title": "Weeks"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/StudySession"
+            },
+            "type": "array",
+            "title": "Sessions"
+          },
+          "deadline_check": {
+            "$ref": "#/components/schemas/DeadlineCheck"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal_id",
+          "path_id",
+          "stale",
+          "start_date",
+          "deadline",
+          "study_days",
+          "minutes_per_week",
+          "minutes_per_study_day",
+          "estimate_note",
+          "total_planned_minutes",
+          "weeks",
+          "sessions",
+          "deadline_check"
+        ],
+        "title": "Schedule"
+      },
+      "ScheduleIn": {
+        "properties": {
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date",
+            "description": "Mặc định hôm nay; không sớm hơn hôm nay"
+          }
+        },
+        "type": "object",
+        "title": "ScheduleIn"
+      },
+      "ScheduleSummary": {
+        "properties": {
+          "next_session": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudySession"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_planned_minutes": {
+            "type": "integer",
+            "title": "Total Planned Minutes"
+          },
+          "deadline_check": {
+            "$ref": "#/components/schemas/DeadlineSummary"
+          },
+          "sessions": {
+            "$ref": "#/components/schemas/SessionCounts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "next_session",
+          "total_planned_minutes",
+          "deadline_check",
+          "sessions"
+        ],
+        "title": "ScheduleSummary"
+      },
+      "ScopeOption": {
+        "properties": {
+          "option": {
+            "type": "string",
+            "const": "scope",
+            "title": "Option"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "keep_topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keep Topics"
+          },
+          "drop_topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Drop Topics"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "option",
+          "label",
+          "keep_topics",
+          "drop_topics",
+          "message"
+        ],
+        "title": "ScopeOption"
+      },
+      "Session": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "Session"
+      },
+      "SessionCounts": {
+        "properties": {
+          "studied": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Studied"
+          },
+          "studied_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Studied Label"
+          },
+          "remaining": {
+            "type": "integer",
+            "title": "Remaining"
+          },
+          "remaining_minutes": {
+            "type": "integer",
+            "title": "Remaining Minutes"
+          },
+          "past": {
+            "type": "integer",
+            "title": "Past"
+          },
+          "missed": {
+            "type": "integer",
+            "title": "Missed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "studied",
+          "studied_label",
+          "remaining",
+          "remaining_minutes",
+          "past",
+          "missed"
+        ],
+        "title": "SessionCounts"
+      },
+      "SessionItem": {
+        "properties": {
+          "step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Step"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          },
+          "concept_key": {
+            "type": "string",
+            "title": "Concept Key"
+          },
+          "concept_name": {
+            "type": "string",
+            "title": "Concept Name"
+          },
+          "chunk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chunk Id"
+          },
+          "review_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Review Id"
+          },
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step",
+          "minutes",
+          "concept_key",
+          "concept_name",
+          "chunk_id",
+          "source_id",
+          "citation"
+        ],
+        "title": "SessionItem"
+      },
+      "Signals": {
+        "properties": {
+          "llm": {
+            "type": "number",
+            "title": "Llm"
+          },
+          "order": {
+            "type": "number",
+            "title": "Order"
+          },
+          "refd": {
+            "type": "number",
+            "title": "Refd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "llm",
+          "order",
+          "refd"
+        ],
+        "title": "Signals"
+      },
+      "Source": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "done",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "status",
+          "error",
+          "warning",
+          "url",
+          "created_at"
+        ],
+        "title": "Source"
+      },
+      "SourceChunks": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "done",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "chunks": {
+            "items": {
+              "$ref": "#/components/schemas/Chunk"
+            },
+            "type": "array",
+            "title": "Chunks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "status",
+          "error",
+          "warning",
+          "url",
+          "created_at",
+          "chunks"
+        ],
+        "title": "SourceChunks"
+      },
+      "SourceUrl": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Url",
+            "description": "Link trang web hoặc file PDF"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "SourceUrl"
+      },
+      "Step": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "concept_key": {
+            "type": "string",
+            "title": "Concept Key"
+          },
+          "concept_name": {
+            "type": "string",
+            "title": "Concept Name"
+          },
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aliases"
+          },
+          "is_target": {
+            "type": "boolean",
+            "title": "Is Target"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "requires": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requires"
+          },
+          "estimated_minutes": {
+            "type": "integer",
+            "title": "Estimated Minutes"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/Quote"
+          },
+          "backup_chunk_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Backup Chunk Ids"
+          },
+          "chunk": {
+            "$ref": "#/components/schemas/Chunk"
+          },
+          "open": {
+            "type": "string",
+            "title": "Open"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "concept_key",
+          "concept_name",
+          "aliases",
+          "is_target",
+          "reason",
+          "requires",
+          "estimated_minutes",
+          "quote",
+          "backup_chunk_ids",
+          "chunk",
+          "open"
+        ],
+        "title": "Step"
+      },
+      "StepObserved": {
+        "properties": {
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "correct": {
+            "type": "integer",
+            "title": "Correct"
+          },
+          "accuracy_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy Percent"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "last_attempt_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Attempt At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempts",
+          "correct",
+          "accuracy_percent",
+          "label",
+          "last_attempt_at"
+        ],
+        "title": "StepObserved"
+      },
+      "StudySession": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "week": {
+            "type": "string",
+            "title": "Week"
+          },
+          "weekday": {
+            "type": "string",
+            "title": "Weekday"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "missed",
+              "completed"
+            ],
+            "title": "Status"
+          },
+          "after_deadline": {
+            "type": "boolean",
+            "title": "After Deadline"
+          },
+          "makeup": {
+            "type": "boolean",
+            "title": "Makeup"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SessionItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "week",
+          "weekday",
+          "minutes",
+          "status",
+          "after_deadline",
+          "makeup",
+          "items"
+        ],
+        "title": "StudySession"
+      },
+      "SwitchedSource": {
+        "properties": {
+          "chunk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chunk Id"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chunk_id",
+          "citation"
+        ],
+        "title": "SwitchedSource"
+      },
+      "Tip": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "opening",
+              "alternative",
+              "distinction"
+            ],
+            "title": "Role"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "analogy",
+              "example",
+              "mnemonic",
+              "distinction"
+            ],
+            "title": "Kind"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/Quote"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "my_feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TipRating"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limits": {
+            "$ref": "#/components/schemas/TipLimits"
+          },
+          "mnemonic": {
+            "items": {
+              "$ref": "#/components/schemas/MnemonicPart"
+            },
+            "type": "array",
+            "title": "Mnemonic"
+          },
+          "other_concept": {
+            "$ref": "#/components/schemas/OtherConcept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "kind",
+          "text",
+          "quote",
+          "citation",
+          "my_feedback"
+        ],
+        "title": "Tip"
+      },
+      "TipFeedbackIn": {
+        "properties": {
+          "rating": {
+            "type": "string",
+            "enum": [
+              "helpful",
+              "confusing",
+              "wrong"
+            ],
+            "title": "Rating",
+            "description": "helpful: mẹo này giúp mình; confusing: khó hiểu; wrong: mẹo sai (mẹo bị ẩn khỏi trang học của bạn)"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "pattern": "^[^\\x00]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rating"
+        ],
+        "title": "TipFeedbackIn"
+      },
+      "TipLimits": {
+        "properties": {
+          "holds": {
+            "type": "string",
+            "title": "Holds"
+          },
+          "breaks": {
+            "type": "string",
+            "title": "Breaks"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "holds",
+          "breaks",
+          "note"
+        ],
+        "title": "TipLimits"
+      },
+      "TipRating": {
+        "properties": {
+          "rating": {
+            "type": "string",
+            "enum": [
+              "helpful",
+              "confusing",
+              "wrong"
+            ],
+            "title": "Rating"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rating",
+          "note"
+        ],
+        "title": "TipRating"
+      },
+      "TopicSuggestion": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "tai_lieu",
+              "model"
+            ],
+            "title": "Origin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "origin"
+        ],
+        "title": "TopicSuggestion"
+      },
+      "TopicSuggestions": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "done",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/TopicSuggestion"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "suggestions",
+          "message"
+        ],
+        "title": "TopicSuggestions",
+        "description": "id là null khi không cần hỏi model. status \"queued\": đọc lại bằng GET tới khi xong."
+      },
+      "TopicsIn": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Title",
+            "description": "Mục tiêu bằng lời của người học"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "TopicsIn"
+      },
+      "Unresolved": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "needed_by": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Needed By"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "needed_by",
+          "evidence"
+        ],
+        "title": "Unresolved"
+      },
+      "UpcomingReview": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "review_tip",
+              "review_prerequisite",
+              "review_source",
+              "switch_source",
+              "need_source"
+            ],
+            "title": "Kind"
+          },
+          "concept_name": {
+            "type": "string",
+            "title": "Concept Name"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "concept_name",
+          "minutes",
+          "reason",
+          "position",
+          "date",
+          "source"
+        ],
+        "title": "UpcomingReview"
+      },
+      "Usage": {
+        "properties": {
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "cached_input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cached Input Tokens"
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
+          },
+          "reasoning_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoning Tokens"
+          },
+          "total_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Tokens"
+          },
+          "response_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Id"
+          },
+          "called_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Called At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "input_tokens",
+          "cached_input_tokens",
+          "output_tokens",
+          "reasoning_tokens",
+          "total_tokens",
+          "response_id",
+          "called_at"
+        ],
+        "title": "Usage"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Verification": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^@\\s\\x00]+@[^@\\s\\x00]+$",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "code"
+        ],
+        "title": "Verification"
+      },
+      "WeekTotal": {
+        "properties": {
+          "week": {
+            "type": "string",
+            "title": "Week"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week",
+          "minutes"
+        ],
+        "title": "WeekTotal"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

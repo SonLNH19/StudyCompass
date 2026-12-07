@@ -6,6 +6,12 @@ x-app-db: &app-db
   PGUSER: studycompass_app
   PGPASSWORD: ${APP_DB_PASSWORD:?Chép .env.example thành .env}
 
+# Cấu hình model không bí mật, dùng chung cho API (khóa cache) và analyzer (gọi model).
+x-model: &model
+  OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
+  OPENAI_REASONING_EFFORT: ${OPENAI_REASONING_EFFORT-none}
+  OPENAI_MAX_CALLS_PER_DAY: ${OPENAI_MAX_CALLS_PER_DAY:-50}
+
 services:
   db:
     image: postgres:17-bookworm
@@ -35,7 +41,16 @@ services:
 
   api:
     build: api
-    environment: *app-db
+    environment:
+      <<: [*app-db, *model]
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    # Tải trang khi người học dán link: gọi bộ tải qua socket, API không tự ra Internet.
+    volumes:
+      - fetcher-socket:/run/fetcher:ro
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     depends_on:
@@ -46,12 +61,36 @@ services:
       retries: 30
     restart: unless-stopped
 
+  # Trình duyệt chỉ nói chuyện với web; web giữ token phiên trong cookie httpOnly và gọi API thay.
+  web:
+    build: web
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 2s
+      retries: 30
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    init: true
+    restart: unless-stopped
+
   worker:
     build: api
     command: python -m app.worker
     environment: *app-db
+    volumes:
+      - reader-socket:/run/reader:ro
     depends_on:
       migrate: { condition: service_completed_successfully }
+      reader: { condition: service_started }
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -59,5 +98,61 @@ services:
     init: true
     restart: unless-stopped
 
+  # Nơi duy nhất giữ OPENAI_API_KEY. Chỉ gọi model khi người học yêu cầu: phân tích đoạn, tạo bài, tự research.
+  analyzer:
+    build: api
+    command: python -m app.analyzer
+    environment:
+      <<: [*app-db, *model]
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+    volumes:
+      - fetcher-socket:/run/fetcher:ro
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      fetcher: { condition: service_started }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    init: true
+    restart: unless-stopped
+
+  # Nơi duy nhất mở file người dùng: không mạng, không thông tin cơ sở dữ liệu.
+  reader:
+    build: api
+    command: python -m app.reader_server
+    network_mode: none
+    volumes:
+      - reader-socket:/run/reader
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    pids_limit: 64
+    init: true
+    restart: unless-stopped
+
+  # Nơi duy nhất tải trang web cho tự research: có Internet, không có thông tin cơ sở dữ liệu, không chung mạng
+  # với cơ sở dữ liệu; analyzer và api gọi qua Unix socket. Chặn địa chỉ nội bộ ở mỗi lần chuyển hướng (app/fetcher.py).
+  fetcher:
+    build: api
+    command: python -m app.fetcher
+    networks: [egress]
+    volumes:
+      - fetcher-socket:/run/fetcher
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 64
+    init: true
+    restart: unless-stopped
+
+networks:
+  egress:
+
 volumes:
   db-data:
+  reader-socket:
+  fetcher-socket:

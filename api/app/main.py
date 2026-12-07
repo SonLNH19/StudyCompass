@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from . import auth, sources
+from . import analysis_api, assessments, auth, goals, lessons, privacy, progress, research_api, sources, topic_suggestions
 from .db import pool
 
 
@@ -18,6 +18,14 @@ async def lifespan(_):
 app = FastAPI(title="StudyCompass", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(sources.router)
+app.include_router(analysis_api.router)
+app.include_router(goals.router)
+app.include_router(topic_suggestions.router)
+app.include_router(lessons.router)
+app.include_router(progress.router)
+app.include_router(assessments.router)
+app.include_router(research_api.router)
+app.include_router(privacy.router)
 
 
 @app.middleware("http")
@@ -26,7 +34,7 @@ async def limit_body(request: Request, call_next):
     if "transfer-encoding" in request.headers:
         return JSONResponse({"detail": "Cần Content-Length"}, 411)
     if int(request.headers.get("content-length", 0)) > sources.MAX_FILE_BYTES + 64 * 1024:
-        return JSONResponse({"detail": "File vượt quá 5 MB"}, 413)
+        return JSONResponse({"detail": "File vượt quá 20 MB"}, 413)
     return await call_next(request)
 
 
